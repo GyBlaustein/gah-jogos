@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adivinhe o Filme</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;700;900&family=Garamond&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================
+           RESET E VARIÁVEIS DE DESIGN PREMIUM (NETFLIX MÍSTICO)
+           ========================================= */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        :root {
+            --primary-color: #c9a96e;       /* Ouro Clássico */
+            --secondary-color: #f5e6c8;     /* Marfim Brilhante */
+            --bg-color: #0b0718;            /* Azul Místico Profundo */
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                linear-gradient(rgba(11, 7, 24, 0.7), rgba(11, 7, 24, 0.7)),
+                url("img/adivinha.jpg");
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        #magic-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        nav, header, .main-game {
+            position: relative;
+            z-index: 2;
+        }
+
+        .fade-in-element {
+            opacity: 0;
+            transform: translateY(15px);
+            animation: emerge 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes emerge {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* =========================================
+           BARRA DE NAVEGAÇÃO (NAV)
+           ========================================= */
+        nav {
+            width: 100%;
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(11, 7, 24, 0.5);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(201, 169, 110, 0.15);
+        }
+
+        .logo {
+            font-family: 'Garamond', serif;
+            font-size: 28px;
+            font-weight: bold;
+            letter-spacing: 4px;
+            color: var(--primary-color);
+            text-shadow: 0 0 10px rgba(201, 169, 110, 0.3);
+        }
+
+        .perfil {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 10px 20px;
+            border-radius: 50px;
+            border: 1px solid rgba(201, 169, 110, 0.25);
+            box-shadow: inset 0 0 15px rgba(201, 169, 110, 0.05);
+        }
+
+        .perfil img {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--primary-color);
+            box-shadow: 0 0 10px rgba(201, 169, 110, 0.4);
+        }
+
+        .perfil-info {
+            text-align: left;
+        }
+
+        .perfil-info span {
+            font-size: 11px;
+            letter-spacing: 1px;
+            color: #a29bb6;
+            text-transform: uppercase;
+        }
+
+        .perfil-info h3 {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--secondary-color);
+        }
+
+        /* =========================================
+           HEADER & INPUT DE NOME
+           ========================================= */
+        header {
+            padding: 50px 20px 20px 20px;
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        header h1 {
+            font-family: 'Garamond', serif;
+            font-size: 45px;
+            font-weight: 300;
+            letter-spacing: 2px;
+            color: var(--secondary-color);
+            margin-bottom: 15px;
+            text-shadow: 0 0 15px rgba(245, 230, 200, 0.2);
+        }
+
+        header p {
+            font-size: 16px;
+            color: #a29bb6;
+            margin-bottom: 30px;
+            font-weight: 300;
+        }
+
+        /* =========================================
+           CONTAINER DO JOGO
+           ========================================= */
+        .main-game {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px 80px 20px;
+            min-height: calc(100vh - 200px);
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 600px;
+            background: #110d22;
+            border: 1px solid rgba(201, 169, 110, 0.15);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+            padding: 40px;
+        }
+
+        .game-container h2 {
+            font-family: 'Garamond', serif;
+            font-size: 32px;
+            color: var(--secondary-color);
+            font-weight: 700;
+            margin-bottom: 10px;
+            letter-spacing: 0.5px;
+            text-align: center;
+        }
+
+        .game-container > p {
+            color: #a29bb6;
+            font-size: 14px;
+            margin-bottom: 30px;
+            font-weight: 300;
+            text-align: center;
+        }
+
+        /* =========================================
+           PLACAR
+           ========================================= */
+        .placar {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .placar-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(201, 169, 110, 0.25);
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: inset 0 0 15px rgba(201, 169, 110, 0.05);
+        }
+
+        .placar-label {
+            font-size: 12px;
+            letter-spacing: 1px;
+            color: #a29bb6;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .placar-valor {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary-color);
+            text-shadow: 0 0 10px rgba(201, 169, 110, 0.3);
+        }
+
+        /* =========================================
+           DICA
+           ========================================= */
+        .dica-container {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(201, 169, 110, 0.25);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 25px;
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            box-shadow: inset 0 0 15px rgba(201, 169, 110, 0.05);
+        }
+
+        .dica-numero {
+            font-size: 12px;
+            letter-spacing: 1px;
+            color: #a29bb6;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .dica-texto {
+            font-size: 18px;
+            color: var(--secondary-color);
+            line-height: 1.6;
+            font-weight: 300;
+        }
+
+        .indicador-dicas {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-top: 15px;
+        }
+
+        .ponto-dica {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(201, 169, 110, 0.2);
+            transition: 0.3s;
+        }
+
+        .ponto-dica.ativo {
+            background: var(--primary-color);
+            box-shadow: 0 0 8px rgba(201, 169, 110, 0.5);
+            width: 10px;
+        }
+
+        /* =========================================
+           INPUT E BOTÕES
+           ========================================= */
+        .input-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .input-container input {
+            flex: 1;
+            padding: 14px 25px;
+            font-size: 15px;
+            background: rgba(22, 16, 41, 0.5);
+            border: 1px solid rgba(201, 169, 110, 0.3);
+            border-radius: 50px;
+            color: #fff;
+            outline: none;
+            backdrop-filter: blur(8px);
+            transition: all 0.4s ease;
+        }
+
+        .input-container input::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        .input-container input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 15px rgba(201, 169, 110, 0.25);
+            background: rgba(22, 16, 41, 0.8);
+        }
+
+        .status {
+            margin-bottom: 20px;
+            font-size: 16px;
+            color: #a29bb6;
+            min-height: 25px;
+            text-align: center;
+        }
+
+        .status.sucesso {
+            color: #4ade80;
+            font-weight: 600;
+        }
+
+        .status.erro {
+            color: #f87171;
+            font-weight: 600;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 24px;
+            background: rgba(201, 169, 110, 0.12);
+            border: 1px solid rgba(201, 169, 110, 0.4);
+            border-radius: 6px;
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            backdrop-filter: blur(4px);
+            transition: all 0.3s ease;
+        }
+
+        button:hover:not(:disabled) {
+            background: var(--primary-color);
+            color: var(--bg-color);
+            font-weight: 700;
+            box-shadow: 0 0 15px rgba(201, 169, 110, 0.6);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .resultado {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(201, 169, 110, 0.25);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            display: none;
+            text-align: center;
+            box-shadow: inset 0 0 15px rgba(201, 169, 110, 0.05);
+        }
+
+        .resultado.mostrar {
+            display: block;
+        }
+
+        .resultado.acerto {
+            border-color: #4ade80;
+            background: rgba(74, 222, 128, 0.05);
+        }
+
+        .resultado.erro {
+            border-color: #f87171;
+            background: rgba(248, 113, 113, 0.05);
+        }
+
+        .resultado-titulo {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .resultado.acerto .resultado-titulo {
+            color: #4ade80;
+        }
+
+        .resultado.erro .resultado-titulo {
+            color: #f87171;
+        }
+
+        .resultado-filme {
+            font-size: 18px;
+            color: var(--primary-color);
+            font-weight: 300;
+        }
+
+        /* =========================================
+           RESPONSIVIDADE
+           ========================================= */
+        @media(max-width: 850px) {
+            nav {
+                flex-direction: column;
+                gap: 15px;
+                padding: 20px;
+            }
+
+            header h1 {
+                font-size: 35px;
+            }
+
+            .game-container {
+                padding: 30px;
+            }
+        }
+
+        @media(max-width: 500px) {
+            header h1 {
+                font-size: 28px;
+            }
+
+            .game-container {
+                padding: 20px;
+            }
+
+            .game-container h2 {
+                font-size: 24px;
+            }
+
+            .input-container {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+
+            .buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <canvas id="magic-canvas"></canvas>
+
+    <nav class="fade-in-element" style="animation-delay: 0.1s;">
+        <div class="logo">ADIVINHA</div>
+        <div class="perfil">
+            <img id="perfilImg" src="https://upload.wikimedia.org/wikipedia/commons/6/65/No-Image-Placeholder.svg" alt="Perfil">
+            <div class="perfil-info">
+                <span id="labelNome">Jogador</span>
+                <h3 id="perfilNome">Anônimo</h3>
+            </div>
+        </div>
+    </nav>
+
+    <header class="fade-in-element" style="animation-delay: 0.2s;">
+        <h1>Adivinhe o Filme</h1>
+        <p>Descubra o filme da Disney através das dicas progressivas e ganhe pontos!</p>
+    </header>
+
+    <div class="main-game fade-in-element" style="animation-delay: 0.3s;">
+        <div class="game-container">
+            <h2>Qual é o Filme?</h2>
+            <p>Use as dicas para descobrir o filme misterioso</p>
+
+            <!-- Placar -->
+            <div class="placar">
+                <div class="placar-item">
+                    <div class="placar-label">Pontuação</div>
+                    <div class="placar-valor" id="pontuacao">0</div>
+                </div>
+                <div class="placar-item">
+                    <div class="placar-label">Erros</div>
+                    <div class="placar-valor" id="erros">0/3</div>
+                </div>
+            </div>
+
+            <!-- Dica -->
+            <div class="dica-container">
+                <div class="dica-numero" id="dicaNumero">Dica 1</div>
+                <div class="dica-texto" id="dicaTexto">Carregando...</div>
+                <div class="indicador-dicas" id="indicadorDicas"></div>
+            </div>
+
+            <!-- Input e Botão -->
+            <div class="input-container">
+                <input type="text" id="resposta" placeholder="Digite o nome do filme..." autocomplete="off">
+                <button onclick="verificarResposta()">ENVIAR</button>
+            </div>
+
+            <!-- Status -->
+            <p class="status" id="status"></p>
+
+            <!-- Resultado -->
+            <div class="resultado" id="resultado">
+                <div class="resultado-titulo" id="resultadoTitulo"></div>
+                <div class="resultado-filme" id="resultadoFilme"></div>
+            </div>
+
+            <!-- Botões -->
+            <div class="buttons">
+                <button id="btnProximaDica" onclick="proximaDica()">PRÓXIMA DICA</button>
+                <button id="btnRevelar" onclick="revelarFilme()">REVELAR</button>
+                <button id="btnProximo" onclick="proximoFilme()" style="display: none;">PRÓXIMO FILME</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Banco de dados de filmes
+        const filmes = [
+            {
+                titulo: "A Rainha do Gelo",
+                ano: 2013,
+                dicas: [
+                    "Duas irmãs em um reino gelado",
+                    "Uma delas tem poderes de gelo",
+                    "Tem um boneco de neve muito divertido",
+                    "A música 'Let It Go' é famosa",
+                    "Acontece em um castelo congelado"
+                ]
+            },
+            {
+                titulo: "Aladim",
+                ano: 1992,
+                dicas: [
+                    "Um jovem pobre encontra uma lâmpada mágica",
+                    "Tem um gênio muito engraçado",
+                    "Acontece em um deserto árabe",
+                    "O vilão é um feiticeiro poderoso",
+                    "Tem um tapete mágico que voa"
+                ]
+            },
+            {
+                titulo: "A Bela e a Fera",
+                ano: 1991,
+                dicas: [
+                    "Uma jovem se apaixona por uma fera",
+                    "Acontece em um castelo encantado",
+                    "Tem objetos que falam e dançam",
+                    "Um candelabro é um dos personagens principais",
+                    "A rosa é muito importante na história"
+                ]
+            },
+            {
+                titulo: "Moana",
+                ano: 2016,
+                dicas: [
+                    "Uma jovem navegadora em uma canoa",
+                    "Viaja pelo oceano para salvar sua ilha",
+                    "Tem um semideus muito carismático",
+                    "Há uma galinha muito engraçada",
+                    "Acontece na Polinésia"
+                ]
+            },
+            {
+                titulo: "Enrolados",
+                ano: 2010,
+                dicas: [
+                    "Uma princesa com cabelo muito comprido",
+                    "Ela vive em uma torre",
+                    "Tem um camaleão como companheiro",
+                    "Há uma frigideira que é usada como arma",
+                    "Ela nunca tinha saído da torre antes"
+                ]
+            },
+            {
+                titulo: "Mulan",
+                ano: 1998,
+                dicas: [
+                    "Uma jovem mulher se disfarça de homem",
+                    "Ela se junta ao exército para proteger seu pai",
+                    "Há um dragão que é seu guardião",
+                    "Acontece na China antiga",
+                    "Ela salva toda a China de uma invasão"
+                ]
+            },
+            {
+                titulo: "O Rei Leão",
+                ano: 1994,
+                dicas: [
+                    "Um jovem leão é o príncipe de um reino",
+                    "Seu pai é morto por seu tio",
+                    "Ele foge e vive com amigos improvável",
+                    "Há uma cena icônica com um bebê leão",
+                    "Ele retorna para reclamar seu trono"
+                ]
+            },
+            {
+                titulo: "Cinderela",
+                ano: 1950,
+                dicas: [
+                    "Uma jovem é maltratada por sua madrasta",
+                    "Ela vai a um baile real com ajuda mágica",
+                    "Perde um sapato de cristal",
+                    "Tem uma fada madrinha muito querida",
+                    "Ela se casa com o príncipe"
+                ]
+            },
+            {
+                titulo: "Toy Story",
+                ano: 1995,
+                dicas: [
+                    "Brinquedos ganham vida quando ninguém está vendo",
+                    "Um cowboy e um astronauta são melhores amigos",
+                    "Eles pertencem a um menino chamado Andy",
+                    "Há um vilão que coleciona brinquedos",
+                    "Eles precisam voltar para casa antes de serem descobertos"
+                ]
+            },
+            {
+                titulo: "Procurando Nemo",
+                ano: 2003,
+                dicas: [
+                    "Um peixe procura seu filho desaparecido",
+                    "Ele viaja pelo oceano com uma amiga esquecida",
+                    "Seu filho é um peixe-palhaço",
+                    "Há uma cena com uma barreira de corais",
+                    "Eles encontram uma escola de tubarões vegetarianos"
+                ]
+            },
+            {
+                titulo: "Monstros S.A.",
+                ano: 2001,
+                dicas: [
+                    "Monstros trabalham em uma fábrica de sustos",
+                    "Eles precisam de gritos de crianças para energia",
+                    "Um monstro azul e um verde são melhores amigos",
+                    "Uma menina pequena aparece em seu mundo",
+                    "Eles descobrem que risadas são mais poderosas"
+                ]
+            },
+            {
+                titulo: "Ratatouille",
+                ano: 2007,
+                dicas: [
+                    "Um rato quer ser chef de cozinha",
+                    "Ele trabalha em um restaurante francês",
+                    "Ele controla um garçom através de seu cabelo",
+                    "Há um crítico de comida muito importante",
+                    "O lema é 'nem todos podem se tornar artistas'"
+                ]
+            },
+            {
+                titulo: "Valente",
+                ano: 2012,
+                dicas: [
+                    "Uma princesa com cabelo vermelho e arco",
+                    "Ela quer controlar seu próprio destino",
+                    "Há uma maldição envolvendo uma bruxa",
+                    "Ela tem três irmãos pequenos",
+                    "Acontece na Escócia"
+                ]
+            },
+            {
+                titulo: "Coco",
+                ano: 2017,
+                dicas: [
+                    "Um menino viaja para o mundo dos mortos",
+                    "Ele quer ser músico, mas sua família proíbe",
+                    "Há uma guitarra mágica",
+                    "Ele conhece seu bisavó no mundo dos mortos",
+                    "Acontece no México durante Dia de Muertos"
+                ]
+            },
+            {
+                titulo: "Hercules",
+                ano: 1997,
+                dicas: [
+                    "Um semideus criado por humanos",
+                    "Ele quer se tornar um verdadeiro herói",
+                    "Tem uma musa grega muito carismática",
+                    "O vilão é Hades, deus do submundo",
+                    "Ele aprende que ser herói é mais que força"
+                ]
+            }
+        ];
+
+        // Variáveis do jogo
+        let filmeAtual = null;
+        let dicaAtual = 0;
+        let pontuacao = 0;
+        let errosCount = 0;
+        let jogando = true;
+        let filmeRespondido = false;
+
+        // Canvas animado
+        const canvas = document.getElementById("magic-canvas");
+        const ctx = canvas.getContext("2d");
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener("resize", resizeCanvas);
+        resizeCanvas();
+
+        class MagicParticle {
+            constructor() {
+                this.reset();
+                this.y = Math.random() * canvas.height;
+            }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = -10;
+                this.size = Math.random() * 1.5 + 0.5;
+                this.speedY = Math.random() * 0.4 + 0.1;
+                this.speedX = (Math.random() - 0.5) * 0.2;
+                this.alpha = Math.random() * 0.4 + 0.2;
+                this.decay = Math.random() * 0.002 + 0.001;
+                this.color = Math.random() > 0.5 ? '#f5e6c8' : '#c9a96e';
+            }
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX;
+                this.alpha -= this.decay;
+                if (this.y > canvas.height || this.alpha <= 0) {
+                    this.reset();
+                }
+            }
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        for (let i = 0; i < 40; i++) {
+            particles.push(new MagicParticle());
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        // Inicializar jogo
+        function iniciarJogo() {
+            filmeAtual = filmes[Math.floor(Math.random() * filmes.length)];
+            dicaAtual = 0;
+            jogando = true;
+            filmeRespondido = false;
+
+            document.getElementById("resposta").value = "";
+            document.getElementById("status").textContent = "";
+            document.getElementById("resultado").classList.remove("mostrar", "acerto", "erro");
+            document.getElementById("btnProximaDica").style.display = "inline-block";
+            document.getElementById("btnRevelar").style.display = "inline-block";
+            document.getElementById("btnProximo").style.display = "none";
+            document.getElementById("resposta").disabled = false;
+
+            atualizarDica();
+            atualizarIndicadores();
+        }
+
+        function atualizarDica() {
+            document.getElementById("dicaNumero").textContent = `Dica ${dicaAtual + 1}`;
+            document.getElementById("dicaTexto").textContent = filmeAtual.dicas[dicaAtual];
+            atualizarIndicadores();
+        }
+
+        function atualizarIndicadores() {
+            const indicador = document.getElementById("indicadorDicas");
+            indicador.innerHTML = "";
+
+            for (let i = 0; i < filmeAtual.dicas.length; i++) {
+                const ponto = document.createElement("div");
+                ponto.className = "ponto-dica";
+                if (i <= dicaAtual) {
+                    ponto.classList.add("ativo");
+                }
+                indicador.appendChild(ponto);
+            }
+        }
+
+        function proximaDica() {
+            if (dicaAtual < filmeAtual.dicas.length - 1) {
+                dicaAtual++;
+                atualizarDica();
+                document.getElementById("status").textContent = "";
+            } else {
+                document.getElementById("status").textContent = "Não há mais dicas!";
+                document.getElementById("status").className = "status erro";
+            }
+        }
+
+        function revelarFilme() {
+            mostrarResultado(false, filmeAtual.titulo);
+        }
+
+        function verificarResposta() {
+            if (!jogando || filmeRespondido) return;
+
+            const resposta = document.getElementById("resposta").value.trim();
+
+            if (!resposta) {
+                document.getElementById("status").textContent = "Digite uma resposta!";
+                document.getElementById("status").className = "status erro";
+                return;
+            }
+
+            const respostaNormalizada = resposta.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+            const tituloNormalizado = filmeAtual.titulo.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+            if (respostaNormalizada === tituloNormalizado) {
+                const pontosGanhos = Math.max(100 - dicaAtual * 15, 10);
+                pontuacao += pontosGanhos;
+                document.getElementById("pontuacao").textContent = pontuacao;
+                mostrarResultado(true, filmeAtual.titulo);
+            } else {
+                errosCount++;
+                document.getElementById("erros").textContent = `${errosCount}/3`;
+                document.getElementById("status").textContent = "Errado! Tente novamente.";
+                document.getElementById("status").className = "status erro";
+
+                if (errosCount >= 3) {
+                    mostrarResultado(false, filmeAtual.titulo);
+                }
+            }
+        }
+
+        function mostrarResultado(acertou, nomeFilme) {
+            jogando = false;
+            filmeRespondido = true;
+
+            const resultado = document.getElementById("resultado");
+            const titulo = document.getElementById("resultadoTitulo");
+            const filme = document.getElementById("resultadoFilme");
+
+            if (acertou) {
+                const pontosGanhos = Math.max(100 - dicaAtual * 15, 10);
+                titulo.textContent = "ACERTOU!";
+                filme.textContent = `${nomeFilme} - Ganhou ${pontosGanhos} pontos!`;
+                resultado.className = "resultado mostrar acerto";
+            } else {
+                titulo.textContent = "FIM DO JOGO";
+                filme.textContent = `O filme era: ${nomeFilme}`;
+                resultado.className = "resultado mostrar erro";
+            }
+
+            document.getElementById("btnProximaDica").style.display = "none";
+            document.getElementById("btnRevelar").style.display = "none";
+            document.getElementById("btnProximo").style.display = "inline-block";
+            document.getElementById("resposta").disabled = true;
+        }
+
+        function proximoFilme() {
+            iniciarJogo();
+        }
+
+        // Iniciar o jogo ao carregar
+        iniciarJogo();
+    </script>
+
+</body>
+</html>

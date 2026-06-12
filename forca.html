@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogo da Forca - GAH</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;700;900&family=Garamond&display=swap" rel="stylesheet">
+    
+    <style>
+        /* =========================================
+           RESET E VARIÁVEIS DE DESIGN PREMIUM
+           ========================================= */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        :root {
+            --primary-color: #c9a96e;       /* Ouro Clássico */
+            --secondary-color: #f5e6c8;     /* Marfim Brilhante */
+            --bg-color: #0b0718;            /* Azul Místico Profundo */
+            --card-bg: rgba(22, 16, 41, 0.6);
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 50% 30%, rgba(100, 75, 180, 0.15), transparent 60%),
+                radial-gradient(circle at 15% 50%, rgba(100, 75, 180, 0.08), transparent 35%),
+                radial-gradient(circle at 85% 70%, rgba(201, 169, 110, 0.05), transparent 35%),
+                linear-gradient(rgba(11, 7, 24, 0.85), rgba(11, 7, 24, 0.98));
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        #magic-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        nav, header, #jogo {
+            position: relative;
+            z-index: 2;
+        }
+
+        .fade-in-element {
+            opacity: 0;
+            transform: translateY(15px);
+            animation: emerge 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes emerge {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* =========================================
+           BARRA DE NAVEGAÇÃO (NAV)
+           ========================================= */
+        nav {
+            width: 100%;
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(11, 7, 24, 0.5);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(201, 169, 110, 0.15);
+        }
+
+        .logo {
+            font-family: 'Garamond', serif;
+            font-size: 28px;
+            font-weight: bold;
+            letter-spacing: 4px;
+            color: var(--primary-color);
+            text-shadow: 0 0 10px rgba(201, 169, 110, 0.3);
+            text-decoration: none;
+        }
+
+        .btn-voltar {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(201, 169, 110, 0.3);
+            color: var(--secondary-color);
+            padding: 10px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            backdrop-filter: blur(4px);
+        }
+
+        .btn-voltar:hover {
+            background: var(--primary-color);
+            color: var(--bg-color);
+            box-shadow: 0 0 15px rgba(201, 169, 110, 0.4);
+            transform: translateX(-5px);
+        }
+
+        .perfil {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 8px 18px;
+            border-radius: 50px;
+            border: 1px solid rgba(201, 169, 110, 0.25);
+        }
+
+        .perfil img {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--primary-color);
+        }
+
+        .perfil-info span { font-size: 10px; color: #a29bb6; text-transform: uppercase; }
+        .perfil-info h3 { font-size: 14px; color: var(--secondary-color); }
+
+        /* =========================================
+           LAYOUT DO JOGO
+           ========================================= */
+        #jogo {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 30px;
+            background: var(--card-bg);
+            border: 1px solid rgba(201, 169, 110, 0.2);
+            border-radius: 24px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            text-align: center;
+        }
+
+        #titulo {
+            font-family: 'Garamond', serif;
+            font-size: 42px;
+            color: var(--secondary-color);
+            margin-bottom: 20px;
+            letter-spacing: 3px;
+            text-shadow: 0 0 20px rgba(201, 169, 110, 0.3);
+        }
+
+        .game-container {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        #tabAcerto {
+            text-align: left;
+            background: rgba(11, 7, 24, 0.5);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid rgba(201, 169, 110, 0.1);
+            min-width: 250px;
+        }
+
+        #acerto {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        #palcerta {
+            font-size: 14px;
+            color: #a29bb6;
+            line-height: 1.6;
+        }
+
+        #forca img {
+            max-width: 200px;
+            filter: drop-shadow(0 0 15px rgba(201, 169, 110, 0.2));
+            transition: 0.3s;
+        }
+
+        #tema {
+            font-size: 18px;
+            color: var(--secondary-color);
+            margin: 20px 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 500;
+        }
+
+        #tentativa {
+            margin: 30px 0;
+        }
+
+        input {
+            width: 45px;
+            height: 55px;
+            margin: 5px;
+            text-align: center;
+            font-size: 32px;
+            font-weight: 900;
+            color: var(--secondary-color);
+            background: rgba(255, 255, 255, 0.05);
+            border: none;
+            border-bottom: 3px solid var(--primary-color);
+            border-radius: 8px 8px 0 0;
+            transition: 0.3s;
+        }
+
+        /* TECLADO */
+        #letras {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        button {
+            width: 45px;
+            height: 45px;
+            background: rgba(22, 16, 41, 0.8);
+            border: 1px solid rgba(201, 169, 110, 0.3);
+            border-radius: 8px;
+            color: var(--secondary-color);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        button:hover:not(:disabled) {
+            background: var(--primary-color);
+            color: var(--bg-color);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(201, 169, 110, 0.3);
+        }
+
+        button:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            border-color: transparent;
+        }
+
+        hr { border: none; border-top: 1px solid rgba(201, 169, 110, 0.1); margin: 20px 0; }
+
+        @media(max-width: 600px) {
+            nav { padding: 20px; flex-direction: column; gap: 15px; }
+            #jogo { padding: 15px; margin: 10px; }
+            input { width: 35px; height: 45px; font-size: 24px; }
+            button { width: 38px; height: 38px; font-size: 14px; }
+        }
+    </style>
+</head>
+<body onload="sorteia()">
+
+<canvas id="magic-canvas"></canvas>
+
+<nav class="fade-in-element" style="animation-delay: 0.1s;">
+    <a href="index.html" class="logo">GAH</a>
+    
+    <a href="jogos.html" class="btn-voltar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12:19 5:12 12:5"></polyline></svg>
+        Voltar aos Jogos
+    </a>
+
+    <div class="perfil">
+        <img id="perfilImg" src="" alt="Perfil">
+        <div class="perfil-info">
+            <span id="labelNome">Jogador</span>
+            <h3 id="perfilNome">Nenhum escolhido</h3>
+        </div>
+    </div>
+</nav>
+
+<div id="jogo" class="fade-in-element" style="animation-delay: 0.2s;">
+    <div id="titulo">JOGO DA FORCA</div>
+    
+    <div class="game-container">
+        <div id="tabAcerto">
+            <div id="acerto">ACERTOS: 0</div>
+            <div id="palcerta">
+                PALAVRAS CERTAS: 0<br>
+                PALAVRAS ERRADAS: 0
+            </div>
+        </div>
+        
+        <div id="forca">
+            <img src="img/forca1.png" id="imagem" alt="Forca"/>
+        </div>
+    </div>
+
+    <hr>
+    
+    <div id="tema">TEMA: CARREGANDO...</div>
+    
+    <div id="tentativa">
+        <form id="tenta"></form>
+    </div>
+
+    <hr>
+
+    <div id="letras">
+        <!-- Teclado será preenchido aqui ou mantido conforme original -->
+        <button type="button" id="Q" onmousedown="Confere('Q')" onmouseup="acabou()">Q</button>
+        <button type="button" id="W" onmousedown="Confere('W')" onmouseup="acabou()">W</button>
+        <button type="button" id="E" onmousedown="Confere('E')" onmouseup="acabou()">E</button>
+        <button type="button" id="R" onmousedown="Confere('R')" onmouseup="acabou()">R</button>
+        <button type="button" id="T" onmousedown="Confere('T')" onmouseup="acabou()">T</button>
+        <button type="button" id="Y" onmousedown="Confere('Y')" onmouseup="acabou()">Y</button>
+        <button type="button" id="U" onmousedown="Confere('U')" onmouseup="acabou()">U</button>
+        <button type="button" id="I" onmousedown="Confere('I')" onmouseup="acabou()">I</button>
+        <button type="button" id="O" onmousedown="Confere('O')" onmouseup="acabou()">O</button>
+        <button type="button" id="P" onmousedown="Confere('P')" onmouseup="acabou()">P</button>
+        <button type="button" id="A" onmousedown="Confere('A')" onmouseup="acabou()">A</button>
+        <button type="button" id="S" onmousedown="Confere('S')" onmouseup="acabou()">S</button>
+        <button type="button" id="D" onmousedown="Confere('D')" onmouseup="acabou()">D</button>
+        <button type="button" id="F" onmousedown="Confere('F')" onmouseup="acabou()">F</button>
+        <button type="button" id="G" onmousedown="Confere('G')" onmouseup="acabou()">G</button>
+        <button type="button" id="H" onmousedown="Confere('H')" onmouseup="acabou()">H</button>
+        <button type="button" id="J" onmousedown="Confere('J')" onmouseup="acabou()">J</button>
+        <button type="button" id="K" onmousedown="Confere('K')" onmouseup="acabou()">K</button>
+        <button type="button" id="L" onmousedown="Confere('L')" onmouseup="acabou()">L</button>
+        <button type="button" id="Z" onmousedown="Confere('Z')" onmouseup="acabou()">Z</button>
+        <button type="button" id="X" onmousedown="Confere('X')" onmouseup="acabou()">X</button>
+        <button type="button" id="C" onmousedown="Confere('C')" onmouseup="acabou()">C</button>
+        <button type="button" id="V" onmousedown="Confere('V')" onmouseup="acabou()">V</button>
+        <button type="button" id="B" onmousedown="Confere('B')" onmouseup="acabou()">B</button>
+        <button type="button" id="N" onmousedown="Confere('N')" onmouseup="acabou()">N</button>
+        <button type="button" id="M" onmousedown="Confere('M')" onmouseup="acabou()">M</button>
+        <button type="button" id="-" onmousedown="Confere('-')" onmouseup="acabou()">-</button>
+    </div>
+</div>
+
+<script type="text/javascript">
+    /* SISTEMA DE PARTÍCULAS */
+    const canvas = document.getElementById("magic-canvas");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+    function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+    class MagicParticle {
+        constructor() { this.reset(); this.y = Math.random() * canvas.height; }
+        reset() {
+            this.x = Math.random() * canvas.width; this.y = -10;
+            this.size = Math.random() * 1.5 + 0.5; this.speedY = Math.random() * 0.4 + 0.1;
+            this.speedX = (Math.random() - 0.5) * 0.2; this.alpha = Math.random() * 0.4 + 0.2;
+            this.decay = Math.random() * 0.002 + 0.001; this.color = Math.random() > 0.5 ? '#f5e6c8' : '#c9a96e';
+        }
+        update() { this.y += this.speedY; this.x += this.speedX; this.alpha -= this.decay; if (this.y > canvas.height || this.alpha <= 0) this.reset(); }
+        draw() { ctx.save(); ctx.globalAlpha = this.alpha; ctx.fillStyle = this.color; ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+    }
+    for (let i = 0; i < 40; i++) particles.push(new MagicParticle());
+    function animate() { ctx.clearRect(0, 0, canvas.width, canvas.height); particles.forEach(p => { p.update(); p.draw(); }); requestAnimationFrame(animate); }
+    animate();
+
+    /* PERFIL */
+    function atualizarPerfil() {
+        const defaultAvatar = `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%23161029' stroke='%23c9a96e' stroke-width='3'/><path d='M30 65 L35 40 L45 52 L50 35 L55 52 L65 40 L70 65 Z' fill='%23c9a96e'/></svg>`;
+        const nomeChar = localStorage.getItem("personagemEscolhido");
+        const imagemChar = localStorage.getItem("personagemImagem");
+        const nomeJogador = localStorage.getItem("nomeJogador");
+        document.getElementById("perfilNome").textContent = nomeChar || "Escolher Herói";
+        document.getElementById("perfilImg").src = imagemChar || defaultAvatar;
+        if(nomeJogador) document.getElementById("labelNome").textContent = nomeJogador;
+    }
+    atualizarPerfil();
+
+    /* LÓGICA ORIGINAL DO JOGO DA FORCA */
+    var sPerguntas = [
+        ["CARAMBOLA", "FRUTA"], ["JABOTICABA", "FRUTA"], ["JAMBO", "FRUTA"], ["CUPUAÇU", "FRUTA"], ["PITOMBA", "FRUTA"],
+        ["FORTALEZA", "CIDADE"], ["HOLAMBRA", "CIDADE"], ["TERESÓPOLIS", "CIDADE"], ["HORTOLÂNDIA", "CIDADE"], ["CARAPICUIBA", "CIDADE"],
+        ["ALICATE", "FERRAMENTA"], ["MARTELO", "FERRAMENTA"], ["SERRA TICO-TICO", "FERRAMENTA"], ["FORMÃO", "FERRAMENTA"], ["CHAVE DE FENDA", "FERRAMENTA"],
+        ["ALMOFADA", "OBJETO"], ["JORNAL", "OBJETO"], ["BOLSA", "OBJETO"], ["PALITO DE DENTE", "OBJETO"], ["CHURRASQUEIRA", "OBJETO"],
+        ["STROGONOFF", "COMIDA"], ["LASANHA", "COMIDA"], ["MACARRONADA", "COMIDA"], ["FRANGO XADREZ", "COMIDA"], ["CANELONE", "COMIDA"],
+        ["AEROWILLYS", "CARRO"], ["SANTANA", "CARRO"], ["VARIANT", "CARRO"], ["RENEGATE", "CARRO"], ["VIRTUS", "CARRO"],
+        ["ROSA", "FLOR"], ["GERBERA", "FLOR"], ["CALANCHUÊ", "FLOR"], ["ORQUÍDEA", "FLOR"], ["LIRIO", "FLOR"],
+        ["VIOLÃO", "INSTRUMENTO MUSICAL"], ["SAXOFONE", "INSTRUMENTO MUSICAL"], ["UKULELÊ", "INSTRUMENTO MUSICAL"], ["ESCALETA", "INSTRUMENTO MUSICAL"], ["TROMBONE", "INSTRUMENTO MUSICAL"],
+        ["ADAM SANDLER", "ATOR"], ["WILL SMITH", "ATOR"], ["JOHNNY DEPP", "ATOR"], ["BRAD PITT", "ATOR"], ["DWAYNE JOHNSON", "ATOR"],
+        ["JULIA ROBERTS", "ATRIZ"], ["MERYL STREEP", "ATRIZ"], ["BRIE LARSON", "ATRIZ"], ["SCARLETT JOHANSSON", "ATRIZ"], ["ZOE SALDANA", "ATRIZ"],
+        ["PATO DONALD", "PERSONAGEM"], ["HOMEM DE FERRO", "PERSONAGEM"], ["CAPITÃO AMÉRICA", "PERSONAGEM"], ["CORINGA", "PERSONAGEM"], ["AQUAMAN", "PERSONAGEM"],
+        ["SPACE INVADERS", "JOGOS"], ["PAC-MAN", "JOGOS"], ["HALF-LIFE", "JOGOS"], ["CALL OF DUTY", "JOGOS"], ["MINECRAFT", "JOGOS"]
+    ];
+
+    var iSorteados = [];
+    var iJogada = 0;
+    var sPalavraSorteada;
+    var iAcertos = 0;
+    var iErro = 0;
+    var cLetraClicada = "";
+    var sLetras = ['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z','-'];
+    var iCertas = 0, iErradas = 0;
+
+    function criaLetras(sPalavra) {
+        var formula = document.getElementById("tenta");
+        formula.innerHTML = ""; // Limpa para próxima rodada
+        var j = 0;
+        for(var i = 0; i < sPalavra.length; i++) {
+            if(sPalavra[i].charCodeAt(0) != 32) {
+                var letra = document.createElement("input");
+                letra.setAttribute("type", "text");
+                letra.setAttribute("name", "tenta" + j);
+                letra.setAttribute("id", "tenta" + j);
+                letra.setAttribute("maxlength", 1);
+                letra.setAttribute("disabled", true);
+                formula.appendChild(letra);
+                j++;
+            } else {
+                // Espaço entre palavras
+                var span = document.createElement("span");
+                span.style.display = "inline-block";
+                span.style.width = "20px";
+                formula.appendChild(span);
+            }
+        }
+        sPalavraSorteada = limpa(sPalavra);
+        document.getElementById("tema").innerHTML = "TEMA: " + sPerguntas[iSorteados[iJogada]][1] + " (" + sPalavraSorteada.length + " LETRAS)";
+    }
+
+    function sorteia() {
+        for(var m = 0; m < sPerguntas.length; m++) iSorteados.push(m);
+        iSorteados = shuffleArray(iSorteados);
+        criaLetras(sPerguntas[iSorteados[iJogada]][0]);
+    }
+
+    function Confere(cLetra) {
+        cLetraClicada = cLetra;
+        var lAchou = false;
+        for(var i = 0; i < sPalavraSorteada.length; i++) {
+            if(cLetra == sPalavraSorteada.charAt(i)) {
+                document.getElementById("tenta" + i).value = cLetra;
+                iAcertos++;
+                document.getElementById("acerto").innerHTML = "ACERTOS: " + iAcertos;
+                lAchou = true;
+            }
+        }
+        if(lAchou == false) {
+            iErro++;
+            if(iErro <= 6) document.getElementById("imagem").src = "img/forca" + (iErro + 1) + ".png";
+        }
+    }
+
+    function acabou() {
+        var lAcabou = false;
+        if(iAcertos == sPalavraSorteada.length) {
+            lAcabou = true;
+            alert("PARABÉNS, VOCÊ CONSEGUIU!!!!");
+            iCertas++;
+        } else if(iErro == 6) {
+            lAcabou = true;
+            alert("ENFORCADO!!!!! A PALAVRA ERA: " + sPerguntas[iSorteados[iJogada]][0]);
+            iErradas++;
+        }
+        document.getElementById(cLetraClicada).disabled = true;
+        if(lAcabou) {
+            iJogada++;
+            document.getElementById("palcerta").innerHTML = "PALAVRAS CERTAS: " + iCertas + "<br>PALAVRAS ERRADAS: " + iErradas;
+            criaLetras(sPerguntas[iSorteados[iJogada]][0]);
+            iAcertos = 0; iErro = 0;
+            document.getElementById("acerto").innerHTML = "ACERTOS: " + iAcertos;
+            document.getElementById("imagem").src = "img/forca1.png";
+            for(var i = 0; i < sLetras.length; i++) document.getElementById(sLetras[i]).disabled = false;
+        }
+    }
+
+    function shuffleArray(array) {
+        for (var i = array.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var temp = array[i]; array[i] = array[j]; array[j] = temp;
+        }
+        return array;
+    }
+
+    function limpa(sPalavra) {
+        var sProcura = "ÁÀÂÃÄÉÈÊËÍÌÎÏÓÒÔÕÖÚÙÛÜÇÝÑ";
+        var sSubstitui = "AAAAAEEEEIIIIOOOOOUUUUCYN";
+        var sNova = "";
+        for(var i = 0; i < sPalavra.length; i++) {
+            if(sPalavra[i] != " ") {
+                var pos = sProcura.indexOf(sPalavra[i]);
+                if(pos != -1) sNova += sSubstitui[pos];
+                else sNova += sPalavra[i];
+            }
+        }
+        return sNova;
+    }
+</script>
+
+</body>
+</html>

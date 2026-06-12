@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GAH</title>
+    
+    <!-- Importando uma fonte moderna e profissional do Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="introducao.css">
+    
+    <style>
+        /* =========================================
+           RESET E VARIÁVEIS GERAIS
+           ========================================= */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        :root {
+            --primary-color: #c9a96e;
+            --secondary-color: #f5e6c8;
+            --bg-color: #0b0718; /* Fundo místico ainda mais escuro para destacar o ouro */
+        }
+
+        /* =========================================
+           FUNDO ANIMADO COM ESTRELAS (BACKGROUND)
+           ========================================= */
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 50% 50%, rgba(100, 75, 180, 0.12), transparent 50%),
+                radial-gradient(circle at 15% 50%, rgba(100, 75, 180, 0.08), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(201, 169, 110, 0.05), transparent 25%);
+            color: #ffffff;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Estrelas cintilantes do fundo */
+        .stars { 
+            position: absolute; 
+            inset: 0; 
+            pointer-events: none; 
+            z-index: 1;
+        }
+        .star {
+            position: absolute;
+            background: #fff;
+            border-radius: 50%;
+            animation: tw var(--d) ease-in-out infinite var(--dl);
+        }
+        @keyframes tw {
+            0%, 100% { opacity: 0.08; } 50% { opacity: 0.6; }
+        }
+
+        /* =========================================
+           CONTAINER PRINCIPAL (SEM CARD)
+           ========================================= */
+        .main-container {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 500px;
+            transition: all 0.5s ease;
+        }
+
+        /* =========================================
+           CONTAINER DO LOGOTIPO "GAH" FUNDIDO
+           ========================================= */
+        .logo-container {
+            width: 100%;
+            max-width: 420px;
+            height: 350px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        svg { 
+            overflow: visible; 
+            z-index: 2;
+        }
+
+        /* Glow pulsante no monograma inteiro */
+        @keyframes glow-pulse {
+            0%, 100% { filter: drop-shadow(0 0 8px rgba(201,169,110,0.3)); }
+            50%      { filter: drop-shadow(0 0 20px rgba(201,169,110,0.65)); }
+        }
+        #monogram { 
+            animation: glow-pulse 3s ease-in-out infinite; 
+        }
+
+        /* Animação de revelação letra a letra via stroke-dashoffset */
+        .trace {
+            fill: none;
+            stroke: #e8d5a3;
+            stroke-width: 1.2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* =========================================
+           ÁREA DO BOTÃO (Iniciar Navegação)
+           ========================================= */
+        .action-area {
+            opacity: 0;
+            transform: translateY(20px);
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            margin-top: 10px;
+            transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1), 
+                        transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .action-area.show {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .play-btn {
+            position: relative;
+            text-decoration: none;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            padding: 16px 45px;
+            border-radius: 50px;
+            background: rgba(22, 16, 41, 0.4);
+            border: 1px solid rgba(201, 169, 110, 0.4);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            box-shadow: 0 0 20px rgba(201, 169, 110, 0.1);
+            transition: all 0.4s ease;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .play-btn::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+            transition: all 0.6s ease;
+        }
+
+        .play-btn:hover {
+            transform: translateY(-2px);
+            border-color: var(--primary-color);
+            box-shadow: 0 10px 25px rgba(201, 169, 110, 0.25), inset 0 0 15px rgba(201, 169, 110, 0.15);
+            background: rgba(22, 16, 41, 0.6);
+        }
+
+        .play-btn:hover::before {
+            left: 100%;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Fundo de Estrelas Cintilantes -->
+    <div class="stars" id="stars"></div>
+
+    <div class="main-container" id="main-panel">
+        
+        <!-- CONTAINER DO LOGOTIPO "GAH" FUNDIDO -->
+        <div class="logo-container">
+            <!-- Canvas interativo para desenhar o arco mágico da estrela cadente (estilo Disney) -->
+            <canvas id="sparkle-canvas" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10;"></canvas>
+
+            <svg viewBox="0 0 420 350" width="100%" height="100%" id="root-svg">
+                <defs>
+                    <linearGradient id="gd" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%"   stop-color="#c9a96e"/>
+                        <stop offset="45%"  stop-color="#f5e6c8"/>
+                        <stop offset="100%" stop-color="#c9a96e"/>
+                    </linearGradient>
+                    <linearGradient id="gd2" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%"   stop-color="#f5e6c8"/>
+                        <stop offset="100%" stop-color="#c9a96e"/>
+                    </linearGradient>
+                </defs>
+
+                <!-- Moldura decorativa externa -->
+                <rect id="frame-rect" x="60" y="40" width="300" height="240" rx="2"
+                    fill="none" stroke="#c9a96e" stroke-width="0.6" opacity="0"
+                    stroke-dasharray="800" stroke-dashoffset="800"/>
+
+                <!-- Linhas de canto decorativas -->
+                <g id="corners" opacity="0">
+                    <!-- canto sup esq -->
+                    <line x1="60" y1="60" x2="60" y2="40" stroke="#c9a96e" stroke-width="1"/>
+                    <line x1="60" y1="40" x2="80" y2="40" stroke="#c9a96e" stroke-width="1"/>
+                    <!-- canto sup dir -->
+                    <line x1="360" y1="60" x2="360" y2="40" stroke="#c9a96e" stroke-width="1"/>
+                    <line x1="360" y1="40" x2="340" y2="40" stroke="#c9a96e" stroke-width="1"/>
+                    <!-- canto inf esq -->
+                    <line x1="60" y1="260" x2="60" y2="280" stroke="#c9a96e" stroke-width="1"/>
+                    <line x1="60" y1="280" x2="80" y2="280" stroke="#c9a96e" stroke-width="1"/>
+                    <!-- canto inf dir -->
+                    <line x1="360" y1="260" x2="360" y2="280" stroke="#c9a96e" stroke-width="1"/>
+                    <line x1="360" y1="280" x2="340" y2="280" stroke="#c9a96e" stroke-width="1"/>
+                </g>
+
+                <!-- MONOGRAMA GAH FUNDIDO -->
+                <g id="monogram" opacity="0" transform="translate(210,160)">
+
+                    <!-- ===== LETRA G (lado esquerdo) ===== -->
+                    <path id="p-g" class="trace"
+                        d="
+                        M -10,  -88
+                        C -70,  -88  -108, -50  -108,   0
+                        C -108,  50   -70,  88  -10,   88
+                        L -10,   20
+                        L -42,   20
+                        "
+                        fill="none" stroke="url(#gd)" stroke-width="5"
+                        stroke-dasharray="600" stroke-dashoffset="600"
+                        stroke-linecap="round" stroke-linejoin="round"/>
+
+                    <!-- Barra horizontal interna do G -->
+                    <path id="p-g2" class="trace"
+                        d="M -10, 20 L 18, 20"
+                        fill="none" stroke="url(#gd)" stroke-width="5"
+                        stroke-dasharray="100" stroke-dashoffset="100"
+                        stroke-linecap="round"/>
+
+                    <!-- ===== LETRA H (lado direito) ===== -->
+                    <!-- Haste esquerda H -->
+                    <path id="p-h1" class="trace"
+                        d="M 18, -88 L 18, 88"
+                        fill="none" stroke="url(#gd)" stroke-width="5"
+                        stroke-dasharray="200" stroke-dashoffset="200"
+                        stroke-linecap="round"/>
+
+                    <!-- Travessa do H -->
+                    <path id="p-h2" class="trace"
+                        d="M 18, 0 L 108, 0"
+                        fill="none" stroke="url(#gd)" stroke-width="5"
+                        stroke-dasharray="150" stroke-dashoffset="150"
+                        stroke-linecap="round"/>
+
+                    <!-- Haste direita do H -->
+                    <path id="p-h3" class="trace"
+                        d="M 108, -88 L 108, 88"
+                        fill="none" stroke="url(#gd)" stroke-width="5"
+                        stroke-dasharray="200" stroke-dashoffset="200"
+                        stroke-linecap="round"/>
+
+                    <!-- ===== LETRA A (centro, emergindo do meio) ===== -->
+                    <!-- Perna esquerda do A descendo da ponta até ao chão -->
+                    <path id="p-a1" class="trace"
+                        d="M 18, -88 L -60, 88"
+                        fill="none" stroke="url(#gd2)" stroke-width="5"
+                        stroke-dasharray="240" stroke-dashoffset="240"
+                        stroke-linecap="round"/>
+
+                    <!-- Barra horizontal do A -->
+                    <path id="p-a3" class="trace"
+                        d="M -26, 14 L 18, 14"
+                        fill="none" stroke="url(#gd2)" stroke-width="4"
+                        stroke-dasharray="100" stroke-dashoffset="100"
+                        stroke-linecap="round"/>
+
+                    <!-- Serifas superiores/inferiores -->
+                    <line id="s1" x1="-22" y1="-88" x2="4" y2="-88" stroke="url(#gd)" stroke-width="4" stroke-linecap="round" stroke-dasharray="30" stroke-dashoffset="30"/>
+                    <line id="s2" x1="-22" y1="88" x2="4" y2="88" stroke="url(#gd)" stroke-width="4" stroke-linecap="round" stroke-dasharray="30" stroke-dashoffset="30"/>
+                    <line id="s3" x1="6" y1="-88" x2="30" y2="-88" stroke="url(#gd)" stroke-width="4" stroke-linecap="round" stroke-dasharray="30" stroke-dashoffset="30"/>
+                    <line id="s4" x1="6" y1="88" x2="30" y2="88" stroke="url(#gd)" stroke-width="4" stroke-linecap="round" stroke-dasharray="30" stroke-dashoffset="30"/>
+                    <line id="s5" x1="96" y1="-88" x2="120" y2="-88" stroke="url(#gd)" stroke-width="4" stroke-linecap="round" stroke-dasharray="30" stroke-dashoffset="30"/>
+                    <line id="s6" x1="96" y1="88" x2="120" y2="88" stroke="url(#gd)" stroke-width="4" stroke-linecap="round" stroke-dasharray="30" stroke-dashoffset="30"/>
+                    <line id="s7" x1="6" y1="-88" x2="30" y2="-88" stroke="url(#gd2)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="30" stroke-dashoffset="30"/>
+                    <line id="s8" x1="-72" y1="88" x2="-48" y2="88" stroke="url(#gd2)" stroke-width="4" stroke-linecap="round" stroke-dasharray="30" stroke-dashoffset="30"/>
+                </g>
+
+                <!-- Linha decorativa inferior -->
+                <line id="deco-line" x1="150" y1="300" x2="270" y2="300" stroke="#c9a96e" stroke-width="0.6" opacity="0"/>
+
+                <!-- Tagline do Monograma -->
+                <text id="tagline" x="210" y="322" font-family="Garamond, 'Times New Roman', serif" font-size="11" letter-spacing="4" fill="#c9a96e" text-anchor="middle" opacity="0">G · A · H</text>
+
+                <!-- Estrelinhas SVG nos cantos da moldura -->
+                <g id="stars-svg" opacity="0">
+                    <g transform="translate(60,40)">
+                        <line x1="0" y1="-7" x2="0" y2="7" stroke="#c9a96e" stroke-width="1"/>
+                        <line x1="-7" y1="0" x2="7" y2="0" stroke="#c9a96e" stroke-width="1"/>
+                    </g>
+                    <g transform="translate(360,40)">
+                        <line x1="0" y1="-7" x2="0" y2="7" stroke="#c9a96e" stroke-width="1"/>
+                        <line x1="-7" y1="0" x2="7" y2="0" stroke="#c9a96e" stroke-width="1"/>
+                    </g>
+                    <g transform="translate(60,280)">
+                        <line x1="0" y1="-7" x2="0" y2="7" stroke="#c9a96e" stroke-width="1"/>
+                        <line x1="-7" y1="0" x2="7" y2="0" stroke="#c9a96e" stroke-width="1"/>
+                    </g>
+                    <g transform="translate(360,280)">
+                        <line x1="0" y1="-7" x2="0" y2="7" stroke="#c9a96e" stroke-width="1"/>
+                        <line x1="-7" y1="0" x2="7" y2="0" stroke="#c9a96e" stroke-width="1"/>
+                    </g>
+                </                </g>
+            </svg>
+        </div>
+
+        <!-- ÁREA DO BOTÃO (Revelado ao fim da animação com link para o seu index.html) -->
+        <div id="action-area" class="action-area">
+            <!-- NOTA: Caso o seu arquivo index.html esteja na mesma pasta que este arquivo, altere de "../index.html" para "index.html" -->
+            <a href="../index.html" class="play-btn">Iniciar Navegação</a>
+        </div>
+
+    </div>
+
+    <script>
+        // Elementos do DOM
+        const areaAcao = document.getElementById('action-area');
+        const starsDiv = document.getElementById('stars');
+        const canvas = document.getElementById('sparkle-canvas');
+        const ctx = canvas.getContext('2d');
+
+        // Gerador de Estrelas de Fundo Estáticas/Cintilantes
+        for (let i = 0; i < 55; i++) {
+            const s = document.createElement('div');
+            s.className = 'star';
+            const sz = Math.random() * 2 + 0.5;
+            s.style.cssText = `width:${sz}px;height:${sz}px;top:${Math.random()*100}%;left:${Math.random()*100}%;--d:${(Math.random()*3+2).toFixed(1)}s;--dl:-${(Math.random()*4).toFixed(1)}s`;
+            starsDiv.appendChild(s);
+        }
+
+        // Configuração do Canvas responsivo
+        function resizeCanvas() {
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        // Sistema de Partículas para a Estrela Cadente da Disney
+        let particles = [];
+        let t = 0; // Progresso da animação (0 a 1)
+        let arcActive = false;
+
+        // Fórmula de Bezier Quadrática para desenhar o arco perfeito
+        function getBezierPoint(prog, p0, p1, p2) {
+            const x = (1 - prog) * (1 - prog) * p0.x + 2 * (1 - prog) * prog * p1.x + prog * prog * p2.x;
+            const y = (1 - prog) * (1 - prog) * p0.y + 2 * (1 - prog) * prog * p1.y + prog * prog * p2.y;
+            return { x, y };
+        }
+
+        // Mapeia coordenadas SVG virtuais (420x350) para o tamanho real do Canvas na tela
+        function mapPoint(p) {
+            return {
+                x: (p.x / 420) * canvas.width,
+                y: (p.y / 350) * canvas.height
+            };
+        }
+
+        class SparkleParticle {
+            constructor(x, y, color) {
+                this.x = x;
+                this.y = y;
+                this.vx = (Math.random() - 0.5) * 3;
+                this.vy = (Math.random() - 0.5) * 3 + 0.8; // leve gravidade de queda
+                this.alpha = 1;
+                this.decay = Math.random() * 0.015 + 0.012;
+                this.size = Math.random() * 2.5 + 1;
+                this.color = color;
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.alpha -= this.decay;
+            }
+            draw(c) {
+                c.save();
+                c.globalAlpha = this.alpha;
+                c.fillStyle = this.color;
+                c.shadowBlur = 10;
+                c.shadowColor = '#c9a96e';
+                c.beginPath();
+                c.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                c.fill();
+                c.restore();
+            }
+        }
+
+        function drawShootingStarHead(c, cx, cy) {
+            c.save();
+            c.shadowBlur = 25;
+            c.shadowColor = '#f5e6c8';
+            c.fillStyle = '#ffffff';
+            
+            // Núcleo ultrabrilhante
+            c.beginPath();
+            c.arc(cx, cy, 5, 0, Math.PI * 2);
+            c.fill();
+            
+            // Flare estrelado de 4 pontas
+            c.fillStyle = '#f5e6c8';
+            c.beginPath();
+            c.moveTo(cx, cy - 22);
+            c.quadraticCurveTo(cx, cy, cx + 22, cy);
+            c.quadraticCurveTo(cx, cy, cx, cy + 22);
+            c.quadraticCurveTo(cx, cy, cx - 22, cy);
+            c.quadraticCurveTo(cx, cy, cx, cy - 22);
+            c.fill();
+            c.restore();
+        }
+
+        function animateMagicArc() {
+            if (!arcActive) return;
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Atualiza e desenha a poeira de estrelas
+            for (let i = particles.length - 1; i >= 0; i--) {
+                particles[i].update();
+                if (particles[i].alpha <= 0) {
+                    particles.splice(i, 1);
+                } else {
+                    particles[i].draw(ctx);
+                }
+            }
+            
+            // Trajeto da Estrela Cadente
+            if (t <= 1) {
+                // Pontos de ancoragem do arco (Início, Meio do Arco, Fim)
+                const p0 = { x: 50, y: 260 };
+                const p1 = { x: 210, y: -20 }; // Curva alta passando acima do monograma GAH
+                const p2 = { x: 370, y: 260 };
+                
+                const rawPos = getBezierPoint(t, p0, p1, p2);
+                const pos = mapPoint(rawPos);
+                
+                // Desenha a brilhante cabeça da estrela
+                drawShootingStarHead(ctx, pos.x, pos.y);
+                
+                // Gera rastro cintilante (ouro e marfim)
+                const sparkleCount = Math.floor(Math.random() * 3) + 4;
+                for (let i = 0; i < sparkleCount; i++) {
+                    const color = Math.random() > 0.45 ? '#f5e6c8' : '#c9a96e';
+                    particles.push(new SparkleParticle(pos.x, pos.y, color));
+                }
+                
+                t += 0.009; // Velocidade do arco da estrela cadente (perfeito e suave)
+            } else {
+                // Quando o arco da estrela chega ao fim, libera o botão
+                mostrarBotaoNavegacao();
+                if (particles.length === 0) {
+                    arcActive = false; // Finaliza animação do canvas
+                }
+            }
+            
+            requestAnimationFrame(animateMagicArc);
+        }
+
+        function startDisneyArc() {
+            resizeCanvas();
+            arcActive = true;
+            t = 0;
+            animateMagicArc();
+        }
+
+        // Auxiliares de animação do monograma
+        function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+        function animateDash(el, dur) {
+            return new Promise(r => {
+                el.style.transition = `stroke-dashoffset ${dur}ms cubic-bezier(0.4,0,0.2,1)`;
+                el.setAttribute('stroke-dashoffset', '0');
+                setTimeout(r, dur);
+            });
+        }
+
+        function fadeIn(el, dur=600) {
+            el.style.transition = `opacity ${dur}ms ease`;
+            el.style.opacity = '1';
+        }
+
+        // Execução sequencial de toda a abertura artística
+        async function runMonogramAnimation() {
+            await delay(400);
+
+            // Torna o monograma visível
+            const monogram = document.getElementById('monogram');
+            monogram.style.transition = 'opacity 0.1s';
+            monogram.style.opacity = '1';
+
+            // Lista com todos os ID's das traves e serifas do monograma GAH
+            const paths = ['p-g','p-g2','p-h1','p-h2','p-h3','p-a1','p-a3',
+                           's1','s2','s3','s4','s5','s6','s7','s8'];
+            
+            // Desenha as letras uma após a outra de forma fluida
+            for (const id of paths) {
+                const el = document.getElementById(id);
+                if (el) {
+                    animateDash(el, 400);
+                    await delay(90);
+                }
+            }
+
+            await delay(300);
+
+            // A moldura exterior começa a desenhar-se
+            const fr = document.getElementById('frame-rect');
+            fr.style.opacity = '1';
+            fr.style.transition = 'stroke-dashoffset 1.2s cubic-bezier(0.4,0,0.2,1)';
+            fr.setAttribute('stroke-dashoffset', '0');
+
+            await delay(500);
+
+            // Revelação dos cantos e estrelas decorativas em SVG
+            fadeIn(document.getElementById('corners'), 400);
+            fadeIn(document.getElementById('stars-svg'), 500);
+
+            // Pequeno pulsar decorativo para as estrelas nos cantos do monograma
+            setInterval(() => {
+                const g = document.getElementById('stars-svg');
+                g.style.transition = 'opacity 0.3s';
+                g.style.opacity = '0.4';
+                setTimeout(() => { g.style.opacity = '1'; }, 400);
+            }, 1800);
+
+            await delay(400);
+
+            // Revela as linhas de rodapé e a marca nominativa (GAH)
+            fadeIn(document.getElementById('deco-line'), 600);
+            await delay(300);
+            fadeIn(document.getElementById('tagline'), 600);
+
+            await delay(400);
+
+            // Dispara o arco de estrela cadente espetacular por cima de tudo!
+            startDisneyArc();
+        }
+
+        // Revela o botão dourado premium "Iniciar Navegação" ao término da estrela
+        function mostrarBotaoNavegacao() {
+            areaAcao.classList.add('show');
+        }
+
+        // Inicia o ecossistema no carregamento da página
+        window.onload = () => {
+            runMonogramAnimation();
+        };
+    </script>
+
+</body>
+</html>

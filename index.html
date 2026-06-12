@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universo Disney - Personagens</title>
+    <link rel="stylesheet" href="index.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;700;900&family=Garamond&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+
+    <style>
+        /* Container principal do Carrossel */
+        .carousel-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px 50px;
+            position: relative;
+        }
+
+        /* Configuração do Swiper para aceitar o grid de 3 fileiras */
+        .swiper {
+            width: 100%;
+            height: 520px; /* Altura controlada para as 3 fileiras */
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Estilização interna dos cards para ficarem menores e elegantes */
+        .swiper-slide {
+            height: calc((100% - 30px) / 3) !important; /* Divide o espaço perfeitamente em 3 fileiras */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Ajuste do tamanho dos cards individuais */
+        .card {
+            width: 100%;
+            height: 100%;
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+            background: #161029;
+            border: 1px solid rgba(201, 169, 110, 0.3);
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .card:hover {
+            transform: scale(1.03);
+            border-color: #c9a96e;
+        }
+
+        .card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Botões de navegação customizados para combinar com seu tema dourado/místico */
+        .swiper-button-next, .swiper-button-prev {
+            color: #c9a96e !important;
+            transition: opacity 0.3s;
+        }
+
+        .swiper-button-next:hover, .swiper-button-prev:hover {
+            opacity: 0.7;
+        }
+
+        .swiper-pagination-bullet-active {
+            background: #c9a96e !important;
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="magic-canvas"></canvas>
+
+<nav class="fade-in-element" style="animation-delay: 0.1s;">
+    <a href="introducao.html" class="logo">GAH</a>
+    
+    <div class="menu">
+        <a href="sobrenos.html">Sobre Nós</a>
+        <a href="index.html" class="active">Personagens</a>
+        <a href="jogos.html">Jogos</a>
+    </div>
+    
+    <div class="perfil" id="perfilHeader" onclick="window.location.href='index.html'">
+        <img id="perfilImg" src="" alt="Perfil">
+        <div class="perfil-info">
+            <span id="labelNome">Jogador</span>
+            <h3 id="perfilNome">Nenhum escolhido</h3>
+        </div>
+    </div>
+</nav>
+
+<header class="fade-in-element" style="animation-delay: 0.2s;">
+    <h1>Escolha seu Personagem</h1>
+    <p>Insira seu nome e selecione o avatar do seu catálogo místico.</p>
+    
+    <div class="name-input-container">
+        <input type="text" id="userInput" placeholder="Nome de Jogador..." oninput="salvarNomeTemporario()">
+    </div>
+</header>
+
+<div class="carousel-container fade-in-element" style="animation-delay: 0.3s;">
+    <div class="swiper mySwiper">
+        <div class="swiper-wrapper" id="container">
+            </div>
+        <div class="swiper-pagination"></div>
+    </div>
+    <div class="swiper-button-next"></div>
+    <div class="swiper-button-prev"></div>
+</div>
+<footer class="main-footer">
+    <div class="footer-content">
+        <p class="footer-logo">GAH</p>
+        <p class="footer-text">Um baú de memórias feito com carinho para relembrar os personagens que marcaram a nossa infância.</p>
+        <div class="footer-devs">
+            <span>Desenvolvido por Gyovanna, Aisha e Heloisa</span>
+        </div>
+        <p class="footer-copyright">&copy; 2026 Universo GAH. Todos os direitos  reservados.</p>
+    </div>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+<script>
+const container = document.getElementById("container");
+const userInput = document.getElementById("userInput");
+const canvas = document.getElementById("magic-canvas");
+const ctx = canvas.getContext("2d");
+
+let particles = [];
+const defaultAvatar = `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%23161029' stroke='%23c9a96e' stroke-width='3'/><path d='M30 65 L35 40 L45 52 L50 35 L55 52 L65 40 L70 65 Z' fill='%23c9a96e'/><circle cx='50' cy='30' r='3' fill='%23f5e6c8'/><circle cx='35' cy='35' r='2' fill='%23f5e6c8'/><circle cx='65' cy='35' r='2' fill='%23f5e6c8'/></svg>`;
+
+const listaPersonagens = [
+    { name: "Mickey Mouse", imageUrl: "img/mickeyy.img", film: "Mickey Mouse Clássico" },
+    { name: "Rei Leão", imageUrl: "img/rei.img", film: "O Rei Leão" },
+    { name: "Aladdin", imageUrl: "img/aladdin.img", film: "Aladdin" },
+    { name: "Frozen Elsa", imageUrl: "img/elsa.img", film: "Frozen" },
+    { name: "Toy Story", imageUrl: "img/toy.img", film: "Toy Story" },
+    { name: "Donald Duck", imageUrl: "img/pato.png", film: "Clássicos Disney" },
+    { name: "Stitch", imageUrl: "img/stitch.img", film: "Lilo & Stitch" },
+    { name: "Buzz Lightyear", imageUrl: "img/buzz.img", film: "Toy Story" },
+    { name: "Russel", imageUrl: "img/russel.png", film: "Up: Altas Aventuras" },
+    { name: "Rapunzel", imageUrl: "img/rapunzel.img", film: "Enrolados" },
+    { name: "Moana", imageUrl: "img/moana.img", film: "Moana" },
+    { name: "Peter Pan", imageUrl: "img/peterpan.img", film: "Peter Pan" },
+    { name: "Mulan", imageUrl: "img/mulan1.img", film: "Mulan" },
+    { name: "Hercules", imageUrl: "img/hercules.img", film: "Hércules" },
+    { name: "Sulley", imageUrl: "img/sulley.img", film: "Monstros S.A." },
+    { name: "Mike Wazowski", imageUrl: "img/mike.img", film: "Monstros S.A." },
+    { name: "Lightning McQueen", imageUrl: "img/mcqueen.img", film: "Carros" },
+    { name: "Wall-E", imageUrl: "img/walle.img", film: "Wall-E" },
+    { name: "Baymax", imageUrl: "img/baymax.img", film: "Operação Big Hero" },
+    { name: "Dori", imageUrl: "img/dori.img", film: "Procurando Nemo" },
+    { name: "Nemo", imageUrl: "img/nemo.img", film: "Procurando Nemo" }
+];
+
+function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+window.addEventListener("resize", resizeCanvas);
+resizeCanvas();
+
+class MagicParticle {
+    constructor() {
+        this.reset();
+        this.y = Math.random() * canvas.height;
+    }
+    reset() {
+        this.x = Math.random() * canvas.width;
+        this.y = -10;
+        this.size = Math.random() * 1.5 + 0.5;
+        this.speedY = Math.random() * 0.4 + 0.1;
+        this.speedX = (Math.random() - 0.5) * 0.2;
+        this.alpha = Math.random() * 0.4 + 0.2;
+        this.decay = Math.random() * 0.002 + 0.001;
+        this.color = Math.random() > 0.5 ? '#f5e6c8' : '#c9a96e';
+    }
+    update() {
+        this.y += this.speedY;
+        this.x += this.speedX;
+        this.alpha -= this.decay;
+        if (this.y > canvas.height || this.alpha <= 0) {
+            this.reset();
+        }
+    }
+    draw() {
+        ctx.save();
+        ctx.globalAlpha = this.alpha;
+        ctx.fillStyle = this.color;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+    }
+}
+
+for (let i = 0; i < 40; i++) {
+    particles.push(new MagicParticle());
+}
+
+function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => {
+        p.update();
+        p.draw();
+    });
+    requestAnimationFrame(animate);
+}
+animate();
+
+function salvarNomeTemporario() {
+    const nomeDigitado = userInput.value.trim();
+    const labelNome = document.getElementById("labelNome");
+    
+    if (nomeDigitado) {
+        localStorage.setItem("nomeJogador", nomeDigitado);
+        labelNome.textContent = nomeDigitado;
+    } else {
+        localStorage.removeItem("nomeJogador");
+        labelNome.textContent = "Viajante";
+    }
+}
+
+function carregarPersonagens() {
+    container.innerHTML = ""; 
+    listaPersonagens.forEach(personagem => {
+        const imagem = personagem.imageUrl;
+        const cardNome = personagem.name;
+        const filme = personagem.film;
+        
+        const slide = document.createElement("div");
+        slide.classList.add("swiper-slide"); // Transforma o card em um slide adaptável
+        slide.innerHTML = `
+            <div class="card">
+                <img src="${imagem}" alt="${cardNome}" onerror="this.src='${defaultAvatar}'">
+                <div class="card-overlay">
+                    <h2>${cardNome}</h2>
+                    <p>${filme}</p>
+                    <button class="select-btn" onclick="escolherPersonagem('${cardNome.replace(/'/g, "\\'")}', '${imagem}')">
+                        Escolher
+                    </button>
+                </div>
+            </div>
+        `;
+        container.appendChild(slide);
+    });
+
+    // Inicializa o Carrossel Swiper configurado para 3 fileiras (Grid)
+    new Swiper(".mySwiper", {
+        slidesPerView: 4, // Quantidade de colunas visíveis por vez (mude para 3 ou 5 se quiser alterar o tamanho)
+        grid: {
+            rows: 3, // Força o limite máximo de 3 fileiras na tela
+            fill: "row"
+        },
+        spaceBetween: 15, // Espaçamento elegante entre os mini-quadrados
+        pagination: {
+            el: ".swiper-pagination",
+            clickable: true,
+        },
+        navigation: {
+            nextEl: ".swiper-button-next",
+            prevEl: ".swiper-button-prev",
+        },
+        breakpoints: {
+            // Responsividade para telas menores
+            320: { slidesPerView: 2, grid: { rows: 3 } },
+            768: { slidesPerView: 3, grid: { rows: 3 } },
+            1024: { slidesPerView: 4, grid: { rows: 3 } }
+        }
+    });
+}
+
+function escolherPersonagem(nome, imagem) {
+    if (!localStorage.getItem("nomeJogador")) {
+        localStorage.setItem("nomeJogador", "Explorador");
+    }
+    localStorage.setItem("personagemEscolhido", nome);
+    localStorage.setItem("personagemImagem", imagem);
+    atualizarPerfil();
+    window.location.href = "jogos.html";
+}
+
+function atualizarPerfil() {
+    const nomeChar = localStorage.getItem("personagemEscolhido");
+    const imagemChar = localStorage.getItem("personagemImagem");
+    const nomeJogador = localStorage.getItem("nomeJogador");
+    
+    const perfilNome = document.getElementById("perfilNome");
+    const perfilImg = document.getElementById("perfilImg");
+    const labelNome = document.getElementById("labelNome");
+    
+    if (nomeChar) perfilNome.textContent = nomeChar;
+    else perfilNome.textContent = "Em Busca de Herói";
+
+    if (imagemChar) perfilImg.src = imagemChar;
+    else perfilImg.src = defaultAvatar;
+
+    if (nomeJogador) {
+        labelNome.textContent = nomeJogador;
+        userInput.value = nomeJogador;
+    } else {
+        labelNome.textContent = "Viajante";
+        userInput.value = "";
+    }
+}
+
+carregarPersonagens();
+atualizarPerfil();
+</script>
+</body>
+</html>

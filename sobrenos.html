@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nossa Infância - Sobre Nós</title>
+    <link rel="stylesheet" href="index.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;700;900&family=Garamond&display=swap" rel="stylesheet">
+    <style>
+        /* Estilos exclusivos para a página Sobre Nós */
+        .about-container {
+            max-width: 850px;
+            margin: 40px auto 100px auto;
+            padding: 0 20px;
+            color: #f5e6c8;
+            font-family: 'Inter', sans-serif;
+            line-height: 1.8;
+        }
+
+        .about-section {
+            background: rgba(22, 16, 41, 0.75);
+            border: 1px solid rgba(201, 169, 110, 0.2);
+            border-radius: 16px;
+            padding: 40px;
+            backdrop-filter: blur(10px);
+            margin-bottom: 35px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .about-section h2 {
+            font-family: 'Garamond', serif;
+            color: #c9a96e;
+            font-size: 2.2rem;
+            margin-top: 0;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(201, 169, 110, 0.3);
+            padding-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        .about-section p {
+            font-size: 1.05rem;
+            color: #e0d4be;
+            font-weight: 300;
+        }
+
+        /* Grid para o que o site oferece */
+        .offers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .offer-card {
+            background: rgba(201, 169, 110, 0.03);
+            border: 1px solid rgba(201, 169, 110, 0.15);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .offer-card h3 {
+            font-family: 'Garamond', serif;
+            color: #c9a96e;
+            margin-top: 0;
+            margin-bottom: 10px;
+            font-size: 1.4rem;
+        }
+
+        .offer-card p {
+            font-size: 0.95rem;
+            margin: 0;
+            color: #bfae93;
+        }
+
+        /* Grid simples apenas com os nomes das desenvolvedoras */
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .team-card {
+            background: rgba(201, 169, 110, 0.05);
+            border: 1px solid rgba(201, 169, 110, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            transition: transform 0.3s, border-color 0.3s;
+        }
+
+        .team-card:hover {
+            transform: translateY(-5px);
+            border-color: #c9a96e;
+        }
+
+        .team-card h3 {
+            font-family: 'Garamond', serif;
+            color: #c9a96e;
+            margin: 0;
+            font-size: 1.6rem;
+            letter-spacing: 0.5px;
+        }
+        /* --- ESTILIZAÇÃO DO FOOTER GLOBAL --- */
+.main-footer {
+    width: 100%;
+    background: rgba(15, 10, 28, 0.9); /* Fundo escuro combinando com o tema */
+    border-top: 1px solid rgba(201, 169, 110, 0.2); /* Linha dourada sutil */
+    padding: 40px 20px;
+    margin-top: 80px; /* Garante espaço após o conteúdo principal */
+    backdrop-filter: blur(8px);
+    font-family: 'Inter', sans-serif;
+    text-align: center;
+    position: relative;
+    z-index: 10; /* Fica acima das partículas do fundo */
+}
+
+.footer-content {
+    max-width: 850px;
+    margin: 0 auto;
+}
+
+.footer-logo {
+    font-family: 'Garamond', serif;
+    color: #c9a96e; /* Dourado */
+    font-size: 1.8rem;
+    font-weight: bold;
+    letter-spacing: 2px;
+    margin: 0 0 10px 0;
+}
+
+.footer-text {
+    color: #bfae93;
+    font-size: 0.95rem;
+    font-weight: 300;
+    max-width: 500px;
+    margin: 0 auto 20px auto;
+    line-height: 1.6;
+}
+
+.footer-devs {
+    margin-bottom: 20px;
+}
+
+.footer-devs span {
+    color: #f5e6c8;
+    font-size: 0.9rem;
+    letter-spacing: 0.5px;
+    background: rgba(201, 169, 110, 0.05);
+    border: 1px solid rgba(201, 169, 110, 0.1);
+    padding: 6px 16px;
+    border-radius: 20px;
+    display: inline-block;
+}
+
+.footer-copyright {
+    color: #a3967f;
+    font-size: 0.8rem;
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+    </style>
+</head>
+<body>
+
+<canvas id="magic-canvas"></canvas>
+
+<nav class="fade-in-element" style="animation-delay: 0.1s;">
+    <a href="index.html" class="logo">GAH</a>
+    
+    <div class="menu">
+        <a href="sobrenos.html" class="active">Sobre Nós</a>
+        <a href="index.html">Personagens</a>
+        <a href="jogos.html">Jogos</a>
+    </div>
+    
+    <div class="perfil" id="perfilHeader" onclick="window.location.href='index.html'">
+        <img id="perfilImg" src="" alt="Perfil">
+        <div class="perfil-info">
+            <span id="labelNome">Jogador</span>
+            <h3 id="perfilNome">Nenhum escolhido</h3>
+        </div>
+    </div>
+</nav>
+
+<header class="fade-in-element" style="animation-delay: 0.2s;">
+    <h1>Nossa Infância</h1>
+    <p>O baú de memórias dos personagens que marcaram as nossas vidas por muito tempo.</p>
+</header>
+
+<main class="about-container fade-in-element" style="animation-delay: 0.3s;">
+    
+    <section class="about-section">
+        <h2>O Projeto Universo GAH</h2>
+        <p>
+            O <strong>Universo GAH</strong> nasceu do desejo de reunir, em um só lugar, a nostalgia pura dos desenhos, filmes e personagens que acompanharam o nosso crescimento. Este espaço é um acervo pessoal dedicado a resgatar as lembranças, os momentos felizes na frente da TV e as histórias que fizeram parte do nosso dia a dia durante os melhores anos das nossas vidas.
+        </p>
+    </section>
+
+    <section class="about-section">
+        <h2>O Que o Nosso Site Oferece</h2>
+        <div class="offers-grid">
+            <div class="offer-card">
+                <h3>Catálogo Nostálgico</h3>
+                <p>Uma seleção organizada de personagens icônicos que fizeram parte da nossa história e marcaram época nas nossas telas.</p>
+            </div>
+            <div class="offer-card">
+                <h3>Perfil Personalizado</h3>
+                <p>Espaço para você inserir seu nome de jogador e escolher seu avatar favorito para carregar na barra de navegação do site.</p>
+            </div>
+            <div class="offer-card">
+                <h3>Jogos Interativos</h3>
+                <p>Uma área dedicada a desafios e mini-jogos divertidos inspirados nesses universos clássicos que tanto amamos.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="about-section">
+        <h2>Criadoras deste conteúdo:</h2>
+        
+        <div class="team-grid">
+            <div class="team-card">
+                <h3>Gyovanna</h3>
+            </div>
+            <div class="team-card">
+                <h3>Aisha</h3>
+            </div>
+            <div class="team-card">
+                <h3>Heloisa</h3>
+            </div>
+        </div>
+    </section>
+
+</main>
+<footer class="main-footer">
+    <div class="footer-content">
+        <p class="footer-logo">GAH</p>
+        <p class="footer-text">Um baú de memórias feito com carinho para relembrar os personagens que marcaram a nossa infância.</p>
+        <div class="footer-devs">
+            <span>Desenvolvido por Gyovanna, Aisha e Heloisa</span>
+        </div>
+        <p class="footer-copyright">&copy; 2026 Universo GAH. Todos os direitos reservados.</p>
+    </div>
+</footer>
+<script>
+const canvas = document.getElementById("magic-canvas");
+const ctx = canvas.getContext("2d");
+let particles = [];
+const defaultAvatar = `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%23161029' stroke='%23c9a96e' stroke-width='3'/><path d='M30 65 L35 40 L45 52 L50 35 L55 52 L65 40 L70 65 Z' fill='%23c9a96e'/><circle cx='50' cy='30' r='3' fill='%23f5e6c8'/><circle cx='35' cy='35' r='2' fill='%23f5e6c8'/><circle cx='65' cy='35' r='2' fill='%23f5e6c8'/></svg>`;
+
+function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+window.addEventListener("resize", resizeCanvas);
+resizeCanvas();
+
+class MagicParticle {
+    constructor() {
+        this.reset();
+        this.y = Math.random() * canvas.height;
+    }
+    reset() {
+        this.x = Math.random() * canvas.width;
+        this.y = -10;
+        this.size = Math.random() * 1.5 + 0.5;
+        this.speedY = Math.random() * 0.4 + 0.1;
+        this.speedX = (Math.random() - 0.5) * 0.2;
+        this.alpha = Math.random() * 0.4 + 0.2;
+        this.decay = Math.random() * 0.002 + 0.001;
+        this.color = Math.random() > 0.5 ? '#f5e6c8' : '#c9a96e';
+    }
+    update() {
+        this.y += this.speedY;
+        this.x += this.speedX;
+        this.alpha -= this.decay;
+        if (this.y > canvas.height || this.alpha <= 0) {
+            this.reset();
+        }
+    }
+    draw() {
+        ctx.save();
+        ctx.globalAlpha = this.alpha;
+        ctx.fillStyle = this.color;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+    }
+}
+
+for (let i = 0; i < 40; i++) {
+    particles.push(new MagicParticle());
+}
+
+function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => {
+        p.update();
+        p.draw();
+    });
+    requestAnimationFrame(animate);
+}
+animate();
+
+function atualizarPerfil() {
+    const nomeChar = localStorage.getItem("personagemEscolhido");
+    const imagemChar = localStorage.getItem("personagemImagem");
+    const nomeJogador = localStorage.getItem("nomeJogador");
+    
+    const perfilNome = document.getElementById("perfilNome");
+    const perfilImg = document.getElementById("perfilImg");
+    const labelNome = document.getElementById("labelNome");
+    
+    if (nomeChar) perfilNome.textContent = nomeChar;
+    else perfilNome.textContent = "Escolha seu herói";
+
+    if (imagemChar) perfilImg.src = imagemChar;
+    else perfilImg.src = defaultAvatar;
+
+    if (nomeJogador) {
+        labelNome.textContent = nomeJogador;
+    } else {
+        labelNome.textContent = "Viajante";
+    }
+}
+
+atualizarPerfil();
+</script>
+</body>
+</html>

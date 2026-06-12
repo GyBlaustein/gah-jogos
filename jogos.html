@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universo Disney - Seleção de Jogos</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;700;900&family=Garamond&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="jogos.css">
+</head>
+<body>
+
+<canvas id="magic-canvas"></canvas>
+
+<nav class="fade-in-element" style="animation-delay: 0.1s;">
+    <a href="index.html" class="logo">GAH</a>
+    
+       <div class="menu">
+        <a href="sobrenos.html">Sobre Nós</a>
+        <a href="index.html">Personagens</a>
+        <a href="jogos.html" class="active">Jogos</a>
+    </div>
+
+    <div class="perfil" id="perfilHeader" onclick="window.location.href='index.html'" title="Clique para escolher outro personagem">
+        <img id="perfilImg" src="" alt="Perfil">
+        <div class="perfil-info">
+            <span id="labelNome">Jogador</span>
+            <h3 id="perfilNome">Nenhum escolhido</h3>
+        </div>
+    </div>
+</nav>
+
+<header class="fade-in-element" style="animation-delay: 0.2s;">
+    <h1>Escolha seu Jogo</h1>
+    <p>Entre em uma aventura incrível e escolha o desafio que deseja jogar.</p>
+</header>
+
+<div class="container fade-in-element" style="animation-delay: 0.3s;">
+    
+    <div class="card" onclick="window.location.href='velha.html'">
+        <img src="img/personagem2.img" alt="Jogo da Velha">
+        <div class="card-overlay">
+            <h2>Jogo da Velha</h2>
+            <p>Desafie seus amigos e descubra quem é o melhor estrategista.</p>
+            <a href="velha.html" class="play-btn">Jogar</a>
+        </div>
+    </div>
+
+    <div class="card" onclick="window.location.href='forca.html'">
+        <img src="img/personagens10.png" alt="Jogo da Forca">
+        <div class="card-overlay">
+            <h2>Jogo da Forca</h2>
+            <p>Adivinhe as palavras místicas antes que suas chances acabem!</p>
+            <a href="forca.html" class="play-btn">Jogar</a>
+        </div>
+    </div>
+
+    <div class="card" onclick="window.location.href='forca.html'">
+        <img src="img/personagens3.png" alt="Jogo da Adivinha">
+        <div class="card-overlay">
+            <h2>Jogo de Encontre o Par</h2>
+            <p>Encontre quem são os pares iguais</p>
+            <a href="encontrePar.html" class="play-btn">Jogar</a>
+        </div>
+    </div>
+
+    <div class="card" onclick="window.location.href='forca.html'">
+        <img src="img/personagens5.png" alt="Jogo da Forca">
+        <div class="card-overlay">
+            <h2>Jogo de Adivinha</h2>
+            <p>Adivinhe o nome dos filmes antes que suas chances acabem!</p>
+            <a href="adivinha.html" class="play-btn">Jogar</a>
+        </div>
+    </div>
+    
+    <div class="card" onclick="window.location.href='forca.html'">
+        <img src="img/personagens9.png" alt="Jogo da Forca">
+        <div class="card-overlay">
+            <h2>Jogo da Sinfonia Cromática</h2>
+            <p>este os seus reflexos visuais e tente combinar os blocos de cores antes que o tempo termine.</p>
+            <a href="adivinha.html" class="play-btn">Jogar</a>
+        </div>
+    </div>
+
+    <div class="card" onclick="window.location.href='forca.html'">
+        <img src="img/personagens6.png" alt="Jogo da Forca">
+        <div class="card-overlay">
+            <h2>Batalha Naval</h2>
+            <p>Posicione a sua frota estrategicamente e adivinhe as coordenadas das embarcações inimigas.</p>
+            <a href="adivinha.html" class="play-btn">Jogar</a>
+        </div>
+    </div>
+</div>
+<footer class="main-footer">
+    <div class="footer-content">
+        <p class="footer-logo">GAH</p>
+        <p class="footer-text">Um baú de memórias feito com carinho para relembrar os personagens que marcaram a nossa infância.</p>
+        <div class="footer-devs">
+            <span>Desenvolvido por Gyovanna, Aisha e Heloisa</span>
+        </div>
+        <p class="footer-copyright">&copy; 2026 Universo GAH. Todos os direitos reservados.</p>
+    </div>
+</footer>
+<script>
+    const defaultAvatar = `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%23161029' stroke='%23c9a96e' stroke-width='3'/><path d='M30 65 L35 40 L45 52 L50 35 L55 52 L65 40 L70 65 Z' fill='%23c9a96e'/><circle cx='50' cy='30' r='3' fill='%23f5e6c8'/><circle cx='35' cy='35' r='2' fill='%23f5e6c8'/><circle cx='65' cy='35' r='2' fill='%23f5e6c8'/></svg>`;
+
+    function atualizarPerfil(){
+        const nomeChar = localStorage.getItem("personagemEscolhido");
+        const imagemChar = localStorage.getItem("personagemImagem");
+        const nomeJogador = localStorage.getItem("nomeJogador");
+
+        const perfilNome = document.getElementById("perfilNome");
+        const perfilImg = document.getElementById("perfilImg");
+        const labelNome = document.getElementById("labelNome");
+
+        if (nomeChar) perfilNome.textContent = nomeChar;
+        else perfilNome.textContent = "Escolher Herói ✦";
+
+        if (imagemChar) perfilImg.src = imagemChar;
+        else perfilImg.src = defaultAvatar;
+
+        if (nomeJogador) labelNome.textContent = nomeJogador;
+        else labelNome.textContent = "Viajante";
+    }
+    atualizarPerfil();
+
+    const canvas = document.getElementById("magic-canvas");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+
+    function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    class MagicParticle {
+        constructor() {
+            this.reset();
+            this.y = Math.random() * canvas.height;
+        }
+        reset() {
+            this.x = Math.random() * canvas.width;
+            this.y = -10;
+            this.size = Math.random() * 1.5 + 0.5;
+            this.speedY = Math.random() * 0.4 + 0.1;
+            this.speedX = (Math.random() - 0.5) * 0.2;
+            this.alpha = Math.random() * 0.4 + 0.2;
+            this.decay = Math.random() * 0.002 + 0.001;
+            this.color = Math.random() > 0.5 ? '#f5e6c8' : '#c9a96e';
+        }
+        update() {
+            this.y += this.speedY;
+            this.x += this.speedX;
+            this.alpha -= this.decay;
+            if (this.y > canvas.height || this.alpha <= 0) {
+                this.reset();
+            }
+        }
+        draw() {
+            ctx.save();
+            ctx.globalAlpha = this.alpha;
+            ctx.fillStyle = this.color;
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+    }
+
+    for (let i = 0; i < 40; i++) {
+        particles.push(new MagicParticle());
+    }
+
+    function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+            p.update();
+            p.draw();
+        });
+        requestAnimationFrame(animate);
+    }
+    animate();
+</script>
+
+</body>
+</html>

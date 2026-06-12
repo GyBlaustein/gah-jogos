@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogo da Memória</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;700;900&family=Garamond&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================
+           RESET E VARIÁVEIS DE DESIGN PREMIUM
+           ========================================= */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        :root {
+            --primary-color: #c9a96e;
+            --secondary-color: #f5e6c8;
+            --bg-color: #0b0718;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                linear-gradient(rgba(11, 7, 24, 0.7), rgba(11, 7, 24, 0.7)),
+                url("img/memoria.jpg");
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        #magic-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        nav, header, .main-game {
+            position: relative;
+            z-index: 2;
+        }
+
+        .fade-in-element {
+            opacity: 0;
+            transform: translateY(15px);
+            animation: emerge 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes emerge {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* =========================================
+           BARRA DE NAVEGAÇÃO
+           ========================================= */
+        nav {
+            width: 100%;
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(11, 7, 24, 0.5);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(201, 169, 110, 0.15);
+        }
+
+        .logo {
+            font-family: 'Garamond', serif;
+            font-size: 28px;
+            font-weight: bold;
+            letter-spacing: 4px;
+            color: var(--primary-color);
+            text-shadow: 0 0 10px rgba(201, 169, 110, 0.3);
+        }
+
+        .perfil {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 10px 20px;
+            border-radius: 50px;
+            border: 1px solid rgba(201, 169, 110, 0.25);
+            box-shadow: inset 0 0 15px rgba(201, 169, 110, 0.05);
+        }
+
+        .perfil img {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--primary-color);
+            box-shadow: 0 0 10px rgba(201, 169, 110, 0.4);
+        }
+
+        .perfil-info {
+            text-align: left;
+        }
+
+        .perfil-info span {
+            font-size: 11px;
+            letter-spacing: 1px;
+            color: #a29bb6;
+            text-transform: uppercase;
+        }
+
+        .perfil-info h3 {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--secondary-color);
+        }
+
+        /* =========================================
+           HEADER
+           ========================================= */
+        header {
+            padding: 50px 20px 20px 20px;
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        header h1 {
+            font-family: 'Garamond', serif;
+            font-size: 45px;
+            font-weight: 300;
+            letter-spacing: 2px;
+            color: var(--secondary-color);
+            margin-bottom: 15px;
+            text-shadow: 0 0 15px rgba(245, 230, 200, 0.2);
+        }
+
+        header p {
+            font-size: 16px;
+            color: #a29bb6;
+            margin-bottom: 30px;
+            font-weight: 300;
+        }
+
+        /* =========================================
+           CONTAINER DO JOGO
+           ========================================= */
+        .main-game {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px 80px 20px;
+            min-height: calc(100vh - 200px);
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 700px;
+            background: #110d22;
+            border: 1px solid rgba(201, 169, 110, 0.15);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+            padding: 40px;
+        }
+
+        .game-container h2 {
+            font-family: 'Garamond', serif;
+            font-size: 32px;
+            color: var(--secondary-color);
+            font-weight: 700;
+            margin-bottom: 10px;
+            letter-spacing: 0.5px;
+            text-align: center;
+        }
+
+        .game-container > p {
+            color: #a29bb6;
+            font-size: 14px;
+            margin-bottom: 30px;
+            font-weight: 300;
+            text-align: center;
+        }
+
+        /* =========================================
+           PLACAR
+           ========================================= */
+        .placar {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .placar-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(201, 169, 110, 0.25);
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: inset 0 0 15px rgba(201, 169, 110, 0.05);
+        }
+
+        .placar-label {
+            font-size: 11px;
+            letter-spacing: 1px;
+            color: #a29bb6;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .placar-valor {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary-color);
+            text-shadow: 0 0 10px rgba(201, 169, 110, 0.3);
+        }
+
+        /* =========================================
+           SELETOR DE DIFICULDADE
+           ========================================= */
+        .dificuldade-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-dificuldade {
+            padding: 10px 20px;
+            background: rgba(201, 169, 110, 0.12);
+            border: 1px solid rgba(201, 169, 110, 0.4);
+            border-radius: 6px;
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            backdrop-filter: blur(4px);
+            transition: all 0.3s ease;
+        }
+
+        .btn-dificuldade:hover {
+            background: var(--primary-color);
+            color: var(--bg-color);
+            box-shadow: 0 0 15px rgba(201, 169, 110, 0.6);
+        }
+
+        .btn-dificuldade.ativo {
+            background: var(--primary-color);
+            color: var(--bg-color);
+            box-shadow: 0 0 15px rgba(201, 169, 110, 0.6);
+        }
+
+        /* =========================================
+           GRID DE CARTAS
+           ========================================= */
+        .memory-grid {
+            display: grid;
+            gap: 12px;
+            margin-bottom: 25px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(201, 169, 110, 0.15);
+            border-radius: 8px;
+        }
+
+        .memory-grid.grid-4x4 {
+            grid-template-columns: repeat(4, 1fr);
+        }
+
+        .memory-grid.grid-4x5 {
+            grid-template-columns: repeat(4, 1fr);
+        }
+
+        .memory-card {
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, rgba(201, 169, 110, 0.3), rgba(245, 230, 200, 0.15));
+            border: 2px solid rgba(201, 169, 110, 0.4);
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        .memory-card:hover:not(.encontrado) {
+            background: linear-gradient(135deg, rgba(201, 169, 110, 0.5), rgba(245, 230, 200, 0.25));
+            border-color: var(--primary-color);
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(201, 169, 110, 0.3);
+        }
+
+        .memory-card.virado {
+            background: linear-gradient(135deg, rgba(201, 169, 110, 0.4), rgba(245, 230, 200, 0.2));
+            border-color: var(--primary-color);
+            box-shadow: inset 0 0 15px rgba(201, 169, 110, 0.2);
+        }
+
+        .memory-card.encontrado {
+            background: linear-gradient(135deg, rgba(74, 222, 128, 0.3), rgba(74, 222, 128, 0.1));
+            border-color: #4ade80;
+            box-shadow: 0 0 15px rgba(74, 222, 128, 0.5);
+            cursor: default;
+        }
+
+        .memory-card.encontrado:hover {
+            transform: scale(1);
+        }
+
+        .card-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 6px;
+        }
+
+        .card-placeholder {
+            font-size: 48px;
+            text-align: center;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* =========================================
+           BOTÕES
+           ========================================= */
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 24px;
+            background: rgba(201, 169, 110, 0.12);
+            border: 1px solid rgba(201, 169, 110, 0.4);
+            border-radius: 6px;
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            backdrop-filter: blur(4px);
+            transition: all 0.3s ease;
+        }
+
+        button:hover:not(:disabled) {
+            background: var(--primary-color);
+            color: var(--bg-color);
+            font-weight: 700;
+            box-shadow: 0 0 15px rgba(201, 169, 110, 0.6);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .resultado {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(201, 169, 110, 0.25);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            display: none;
+            text-align: center;
+            box-shadow: inset 0 0 15px rgba(201, 169, 110, 0.05);
+        }
+
+        .resultado.mostrar {
+            display: block;
+        }
+
+        .resultado.vitoria {
+            border-color: #4ade80;
+            background: rgba(74, 222, 128, 0.05);
+        }
+
+        .resultado-titulo {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #4ade80;
+        }
+
+        .resultado-info {
+            font-size: 16px;
+            color: var(--primary-color);
+            font-weight: 300;
+        }
+
+        /* =========================================
+           RESPONSIVIDADE
+           ========================================= */
+        @media(max-width: 850px) {
+            nav {
+                flex-direction: column;
+                gap: 15px;
+                padding: 20px;
+            }
+
+            header h1 {
+                font-size: 35px;
+            }
+
+            .game-container {
+                padding: 30px;
+            }
+        }
+
+        @media(max-width: 500px) {
+            header h1 {
+                font-size: 28px;
+            }
+
+            .game-container {
+                padding: 20px;
+            }
+
+            .game-container h2 {
+                font-size: 24px;
+            }
+
+            .memory-grid.grid-4x4 {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .memory-grid.grid-4x5 {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            button {
+                width: 100%;
+            }
+
+            .buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <canvas id="magic-canvas"></canvas>
+
+    <nav class="fade-in-element" style="animation-delay: 0.1s;">
+        <div class="logo">MEMORY</div>
+        <div class="perfil">
+            <img id="perfilImg" src="https://upload.wikimedia.org/wikipedia/commons/6/65/No-Image-Placeholder.svg" alt="Perfil">
+            <div class="perfil-info">
+                <span id="labelNome">Jogador</span>
+                <h3 id="perfilNome">Anônimo</h3>
+            </div>
+        </div>
+    </nav>
+
+   
+    <div class="main-game fade-in-element" style="animation-delay: 0.3s;">
+        <div class="game-container">
+            <h2>Jogo da Memória</h2>
+            <p>Clique nas cartas para encontrar os pares</p>
+
+            <!-- Placar -->
+            <div class="placar">
+                <div class="placar-item">
+                    <div class="placar-label">Tempo</div>
+                    <div class="placar-valor" id="tempo">00:00</div>
+                </div>
+                <div class="placar-item">
+                    <div class="placar-label">Pares</div>
+                    <div class="placar-valor" id="pares">0/8</div>
+                </div>
+                <div class="placar-item">
+                    <div class="placar-label">Tentativas</div>
+                    <div class="placar-valor" id="tentativas">0</div>
+                </div>
+            </div>
+
+            <!-- Grid de Cartas -->
+            <div class="memory-grid grid-4x4" id="memoryGrid"></div>
+
+            <!-- Resultado -->
+            <div class="resultado" id="resultado">
+                <div class="resultado-titulo" id="resultadoTitulo"></div>
+                <div class="resultado-info" id="resultadoInfo"></div>
+            </div>
+
+            <!-- Botões -->
+            <div class="buttons">
+                <button onclick="reiniciarJogo()">REINICIAR</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // URLs das imagens dos personagens Disney
+        const personagens = [
+            {
+                nome: "Mickey",
+                url: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQMC5QQxnEUCf9PyydlWE-I76YGb5eKAFm1tw&s"
+            },
+            {
+                nome: "Minnie",
+                url: "https://cdn.renderhub.com/lovemodel/minnie-mouse/minnie-mouse-01.jpg"
+            },
+            {
+                nome: "Donald",
+                url: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSDklB1MynEzk_qOD-vFFoCempVZtVXw5_dsg&s"
+            },
+            {
+                nome: "Goofy",
+                url: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT4A3K58NLdnnvcOSIGcsrjgb-SoBYsB6rFHQ&s"
+            },
+            {
+                nome: "Simba",
+                url: "https://www.shutterstock.com/image-photo/need-lion-king-movie-character-260nw-2680330101.jpg"
+            },
+            {
+                nome: "Elsa",
+                url: "https://i0.wp.com/iniciativanerd.com.br/wp-content/uploads/2014/03/elsa-frozen-realistic-art-vitrine-iniciativanerd.jpg?fit=640%2C400&ssl=1"
+            },
+            {
+                nome: "Ariel",
+                url: "https://lumiere-a.akamaihd.net/v1/images/2024_hb_disneyprincess_ariel_mobile_3497_4158985d.jpeg?region=0%2C0%2C1024%2C768"
+            },
+            {
+                nome: "Aladim",
+                url: "https://medias.revistaoeste.com/wp-content/uploads/2020/11/aladim-personagem-prefeito-eleito-em-mairipora.jpg"
+            
+            },
+            {
+                nome: "Moana",
+                url: "https://lumiere-a.akamaihd.net/v1/images/g_moana_09_17699_064f5500_2f9ff275.jpeg?region=1,0,1298,730&width=960"
+            },
+            {
+                nome: "Rapunzel",
+                url: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSJql9_ksDOr51zq9fOYR90RYsR5AXcf34s9Q&s"
+            }
+        ];
+
+                let cartas = [];
+        let cartasViradas = [];
+        let paresEncontrados = 0;
+        let totalPares = 8;
+        let tentativasCount = 0;
+        let tempoInicio = 0;
+        let timerInterval = null;
+        let jogoAtivo = true;
+        let bloqueado = false;
+
+        // Canvas animado
+        const canvas = document.getElementById("magic-canvas");
+        const ctx = canvas.getContext("2d");
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener("resize", resizeCanvas);
+        resizeCanvas();
+
+        class MagicParticle {
+            constructor() {
+                this.reset();
+                this.y = Math.random() * canvas.height;
+            }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = -10;
+                this.size = Math.random() * 1.5 + 0.5;
+                this.speedY = Math.random() * 0.4 + 0.1;
+                this.speedX = (Math.random() - 0.5) * 0.2;
+                this.alpha = Math.random() * 0.4 + 0.2;
+                this.decay = Math.random() * 0.002 + 0.001;
+                this.color = Math.random() > 0.5 ? '#f5e6c8' : '#c9a96e';
+            }
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX;
+                this.alpha -= this.decay;
+                if (this.y > canvas.height || this.alpha <= 0) {
+                    this.reset();
+                }
+            }
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        for (let i = 0; i < 40; i++) {
+            particles.push(new MagicParticle());
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        function inicializarJogo() {
+            const memoryGrid = document.getElementById('memoryGrid');
+            memoryGrid.className = 'memory-grid grid-4x4';
+            memoryGrid.innerHTML = '';
+            
+            cartas = [];
+            cartasViradas = [];
+            paresEncontrados = 0;
+            tentativasCount = 0;
+            jogoAtivo = true;
+            bloqueado = false;
+            
+            // Criar pares de personagens
+            const personagensSelecionados = personagens.slice(0, totalPares);
+            const pares = [...personagensSelecionados, ...personagensSelecionados];
+            
+            // Embaralhar
+            for (let i = pares.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [pares[i], pares[j]] = [pares[j], pares[i]];
+            }
+            
+            // Criar cartas
+            pares.forEach((personagem, index) => {
+                const card = document.createElement('div');
+                card.className = 'memory-card';
+                card.dataset.index = index;
+                card.dataset.personagem = personagem.nome;
+                card.dataset.url = personagem.url;
+                card.onclick = () => virarCarta(card);
+                
+                // Placeholder inicial
+                const placeholder = document.createElement('div');
+                placeholder.className = 'card-placeholder';
+                placeholder.textContent = '?';
+                card.appendChild(placeholder);
+                
+                cartas.push({
+                    elemento: card,
+                    personagem: personagem.nome,
+                    url: personagem.url,
+                    virado: false,
+                    encontrado: false
+                });
+                
+                memoryGrid.appendChild(card);
+            });
+            
+            atualizarPlacar();
+            iniciarTempo();
+        }
+
+        function virarCarta(element) {
+            if (!jogoAtivo || bloqueado || element.classList.contains('encontrado')) return;
+            
+            const index = element.dataset.index;
+            const carta = cartas[index];
+            
+            if (carta.virado) return;
+            
+            carta.virado = true;
+            element.classList.add('virado');
+            
+            // Limpar placeholder e adicionar imagem
+            element.innerHTML = '';
+            const img = document.createElement('img');
+            img.src = carta.url;
+            img.className = 'card-image';
+            img.onerror = () => {
+                img.style.display = 'none';
+                element.textContent = carta.personagem;
+                element.style.fontSize = '14px';
+            };
+            element.appendChild(img);
+            
+            cartasViradas.push(index);
+            
+            if (cartasViradas.length === 2) {
+                tentativasCount++;
+                verificarPar();
+            }
+            
+            atualizarPlacar();
+        }
+
+        function verificarPar() {
+            bloqueado = true;
+            const [index1, index2] = cartasViradas;
+            const carta1 = cartas[index1];
+            const carta2 = cartas[index2];
+            
+            if (carta1.personagem === carta2.personagem) {
+                // Par encontrado
+                setTimeout(() => {
+                    carta1.encontrado = true;
+                    carta2.encontrado = true;
+                    carta1.elemento.classList.add('encontrado');
+                    carta2.elemento.classList.add('encontrado');
+                    paresEncontrados++;
+                    
+                    cartasViradas = [];
+                    bloqueado = false;
+                    
+                    if (paresEncontrados === totalPares) {
+                        finalizarJogo();
+                    }
+                    
+                    atualizarPlacar();
+                }, 500);
+            } else {
+                // Par não encontrado
+                setTimeout(() => {
+                    carta1.virado = false;
+                    carta2.virado = false;
+                    carta1.elemento.classList.remove('virado');
+                    carta2.elemento.classList.remove('virado');
+                    
+                    // Voltar placeholder
+                    carta1.elemento.innerHTML = '<div class="card-placeholder">?</div>';
+                    carta2.elemento.innerHTML = '<div class="card-placeholder">?</div>';
+                    
+                    cartasViradas = [];
+                    bloqueado = false;
+                    
+                    atualizarPlacar();
+                }, 800);
+            }
+        }
+
+        function atualizarPlacar() {
+            document.getElementById('pares').textContent = `${paresEncontrados}/${totalPares}`;
+            document.getElementById('tentativas').textContent = tentativasCount;
+        }
+
+        function iniciarTempo() {
+            tempoInicio = Date.now();
+            if (timerInterval) clearInterval(timerInterval);
+            
+            timerInterval = setInterval(() => {
+                const tempoDecorrido = Math.floor((Date.now() - tempoInicio) / 1000);
+                const minutos = Math.floor(tempoDecorrido / 60);
+                const segundos = tempoDecorrido % 60;
+                document.getElementById('tempo').textContent = 
+                    `${String(minutos).padStart(2, '0')}:${String(segundos).padStart(2, '0')}`;
+            }, 1000);
+        }
+
+        function finalizarJogo() {
+            jogoAtivo = false;
+            clearInterval(timerInterval);
+            
+            const tempoFinal = document.getElementById('tempo').textContent;
+            const resultado = document.getElementById('resultado');
+            const titulo = document.getElementById('resultadoTitulo');
+            const info = document.getElementById('resultadoInfo');
+            
+            titulo.textContent = 'PARABÉNS!';
+            info.textContent = `Você encontrou todos os pares em ${tempoFinal} com ${tentativasCount} tentativas!`;
+            resultado.className = 'resultado mostrar vitoria';
+        }
+
+        function reiniciarJogo() {
+            clearInterval(timerInterval);
+            document.getElementById('resultado').classList.remove('mostrar');
+            inicializarJogo();
+        }
+
+        // Iniciar jogo ao carregar
+        inicializarJogo();
+    </script>
+
+</body>
+</html>
